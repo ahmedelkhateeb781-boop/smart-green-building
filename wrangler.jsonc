@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "red-sun-9f96-recovered",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": "./public"
+  }
+}

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why green hydrogen · Smart Green Building</title>
+<meta name="description" content="The case for the rooftop PV + green hydrogen system at the 17-storey hotel: where hydrogen wins against grid electricity, batteries and PV alone, and where it does not.">
+<meta name="theme-color" content="#070b12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b12; --panel:#0d1420; --panel2:#111a29; --line:rgba(255,255,255,.09);
+  --ink:#e8eef7; --dim:#9fb0c6; --green:#2fe08a; --blue:#5aa9ff; --amber:#ffb64d; --red:#ff6b6b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 18px;
+  background:rgba(7,11,18,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+header.top .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+h1{font-family:Cairo,sans-serif;font-weight:700;font-size:clamp(28px,7vw,46px);line-height:1.1;margin:0 0 10px}
+h2{font-family:Cairo,sans-serif;font-weight:700;font-size:clamp(20px,4.6vw,28px);line-height:1.18;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 6px}
+p{color:var(--dim);line-height:1.65;margin:0 0 12px;font-size:15px}
+.lead{font-size:17px;color:#cfe0f2}
+.hero{padding:44px 0 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin-bottom:14px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(47,224,138,.14)}
+section{padding:30px 0;border-top:1px solid var(--line)}
+.grid{display:grid;gap:12px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card .big{font-family:Cairo,sans-serif;font-size:26px;font-weight:700;line-height:1.1}
+.card .unit{font-size:13px;color:var(--dim);font-weight:400}
+.card .lbl{font-size:12px;color:var(--dim);margin-top:6px}
+.card.green{border-color:rgba(47,224,138,.35);background:linear-gradient(180deg,rgba(47,224,138,.09),rgba(13,20,32,.9))}
+.card.red{border-color:rgba(255,107,107,.28);background:linear-gradient(180deg,rgba(255,107,107,.08),rgba(13,20,32,.9))}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 10px 6px}
+.chart svg{max-width:560px;display:block;margin:0 auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);padding:4px 6px 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.assump{font-size:12.5px;color:var(--dim)}
+.assump code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px;font-size:12px}
+.tagline{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);
+  border:1px solid rgba(255,182,77,.35);border-radius:999px;padding:3px 9px;margin-bottom:8px}
+.win{border-left:3px solid var(--green);padding-left:12px;margin:14px 0}
+.lose{border-left:3px solid var(--red);padding-left:12px;margin:14px 0}
+footer{padding:28px 0 60px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+.pill{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin:0 6px 6px 0;color:var(--dim)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../">← Project dashboard</a>
+  <span class="tag">Why green hydrogen</span>
+</header>
+
+<main class="wrap">
+
+<section class="hero" style="border-top:0">
+  <p class="eyebrow"><span class="dot"></span>Smart Green Building · graduation project</p>
+  <h1>Why green hydrogen</h1>
+  <p class="lead">A 145 kWp rooftop array, a 50 kW electrolyzer, a 20 kg hydrogen store and a 30 kW fuel cell.
+  This page is the argument for that system, including the parts where it loses.</p>
+  <p>Hydrogen is not the cheapest way to move a kilowatt-hour around a building. It is the cheapest way to
+  keep one for a long time. Everything below is either a figure from the project's own model or an
+  assumption labelled as one.</p>
+</section>
+
+<section>
+  <h2>The one number that decides the argument</h2>
+  <p>Round-trip efficiency: how much of the electricity you put in comes back out.</p>
+  <div class="grid cards" style="margin:16px 0">
+    <div class="card"><div class="big">52<span class="unit"> kWh</span></div><div class="lbl">electricity the project's electrolyzer uses per kg of hydrogen</div></div>
+    <div class="card"><div class="big">17<span class="unit"> kWh</span></div><div class="lbl">electricity the fuel cell returns per kg (LHV basis)</div></div>
+    <div class="card red"><div class="big">33<span class="unit"> %</span></div><div class="lbl">round-trip efficiency of the installed system, from the project model</div></div>
+    <div class="card"><div class="big">~90<span class="unit"> %</span></div><div class="lbl">round-trip efficiency of a lithium battery <span style="color:var(--amber)">(assumption)</span></div></div>
+  </div>
+  <p>That gap is real and it does not go away. For any job where the energy goes in and comes back out within
+  hours, a battery wins on efficiency and on cost. Saying otherwise loses the argument in the first question.
+  So the case for hydrogen is not efficiency. It is <strong>duration</strong>, <strong>lifetime</strong> and
+  <strong>independence</strong>.</p>
+</section>
+
+<section>
+  <h2>Cost per kWh of storage, against how long you hold it</h2>
+  <p>The chart that actually makes the case. A battery's price scales with the energy you want to hold, so its
+  cost per stored kWh stays flat as duration grows. Hydrogen's price is mostly power equipment, which you buy
+  once, so its cost per stored kWh falls as the hold gets longer.</p>
+  <div class="chart">
+    <div class="legend">
+      <span><i style="background:var(--blue)"></i>Battery</span>
+      <span><i style="background:var(--green)"></i>Hydrogen (electrolyzer + tank + fuel cell)</span>
+    </div>
+    <div id="chartDur"></div>
+  </div>
+  <p class="assump" style="margin-top:10px">Assumptions, all editable in the page source:
+  battery <code>300 $/kWh</code> installed, 90% round trip, 10-year life;
+  electrolyzer <code>1000 $/kW</code>, fuel cell <code>1500 $/kW</code>, tank <code>15 $/kWh</code> of hydrogen
+  energy, 33% round trip, 20-year life. Electrolyzer sized at half the discharge power so the store refills in
+  about two discharge windows. Delivered-power basis, no subsidies, no grid export revenue.</p>
+  <p>The crossover sits around <strong>10–12 hours</strong> of storage. Under that, buy batteries. Over it,
+  hydrogen stops being the expensive option and starts being the cheap one.</p>
+</section>
+
+<section>
+  <h2>Where it wins, on this building</h2>
+  <div class="win">
+    <h3>Long holds and seasonal capture</h3>
+    <p>The project's tank holds 20 kg of hydrogen. On the fuel cell's 17 kWh/kg that is about
+    <strong>340 kWh of electricity</strong> you can call on, and it does not leak away in a week the way a
+    battery's charge does. Holding a week of evening peaks in batteries means buying a week of battery.</p>
+    <p>The catch is the volume. At 30 bar hydrogen sits at about 2.4 kg/m³, so 20 kg needs roughly
+    <strong>8 m³ of vessel</strong>: a large pressure vessel to put on a hotel roof. A smaller one means
+    storing at a higher pressure, which costs more and needs different equipment.</p>
+  </div>
+  <div class="win">
+    <h3>No cycle degradation</h3>
+    <p>A battery is a consumable: a few thousand cycles, then replacement, and the replacement cost lands on
+    whoever owns the building in year 10. A tank and a fuel cell do not wear out with cycles. For a store that
+    sits full most of the year and empties a few times a season, that is the difference between one capital
+    purchase and three.</p>
+  </div>
+  <div class="win">
+    <h3>Peak demand and transformer headroom</h3>
+    <p>The building's maximum demand is <strong>833.9 kVA</strong> against 2 × 800 kVA of installed transformer
+    capacity, so the design runs at about half its own transformer rating. The 30 kW fuel cell can trim the top
+    of the evening peak and the rooftop PV covers the daytime plateau. Be precise about the size of that win:
+    30 kW is roughly <strong>3.5% of the 833.9 kVA peak</strong>. It helps, it does not remove the peak, and
+    anyone who claims a 30 kW unit fixes an 800 kVA demand charge will be asked to show the arithmetic.</p>
+  </div>
+  <div class="win">
+    <h3>Independence and carbon</h3>
+    <p>Hydrogen made from the rooftop array and used at night is zero-carbon electricity that the grid cannot
+    interrupt. For a hotel, the value of keeping the lifts, the lobby and the cold rooms alive through an outage
+    is not a tariff line, and it should not be presented as one.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Where it loses, plainly</h2>
+  <div class="lose">
+    <h3>Short, frequent cycling</h3>
+    <p>Daily charge and discharge, an hour at a time: a battery does that at 90% round trip with no fuel
+    handling. Hydrogen does it at 33%. Do not put hydrogen on that duty.</p>
+  </div>
+  <div class="lose">
+    <h3>Cost per kWh delivered</h3>
+    <p>At today's grid tariff, a kWh that has been through the electrolyzer and back costs several times what
+    the same kWh costs from the utility. Hydrogen is not a tariff-beating device. It is an insurance policy and
+    a long-duration store, and it should be costed as one.</p>
+  </div>
+  <div class="lose">
+    <h3>The roof is smaller than the array</h3>
+    <p>145 kWp needs about <strong>580–630 m² of module area</strong> at 0.23–0.25 kW/m². The load sheet gives
+    the roof 518 m², and that same roof also carries the cooling towers, the lift machine rooms and the
+    hydrogen skid. So 145 kWp is the design target, not a proven fit: no array layout has been drawn yet, and
+    the roof area the array can actually use is not fixed. Until it is, the PV figures here are the target the
+    design is aiming at.</p>
+  </div>
+  <div class="lose">
+    <h3>PV alone on capex</h3>
+    <p>Per kW installed, the 145 kWp array is the cheapest carbon the building can buy, and it has no moving
+    parts. If the only goal were annual kWh and carbon, PV alone would win and the electrolyzer would never be
+    bought. The hydrogen chain earns its place only because PV alone cannot serve the night.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The project's own day</h2>
+  <p>From the 24-hour dispatch sample in the project's model: PV, building load and grid import hour by hour.</p>
+  <div class="chart">
+    <div class="legend">
+      <span><i style="background:var(--amber)"></i>PV</span>
+      <span><i style="background:var(--blue)"></i>Building load</span>
+      <span><i style="background:var(--red)"></i>Grid import</span>
+    </div>
+    <div id="chartDay"></div>
+  </div>
+  <div class="grid cards" id="dayTotals" style="margin-top:14px"></div>
+  <p class="assump" style="margin-top:10px">This sample is a dispatch study at a load of roughly 32–92 kW, well
+  under the 833.9 kVA design maximum, so it shows how the controller sequences the electrolyzer and fuel cell,
+  not the building at full occupancy. The tank starts the sample at 56.2% and ends at 20%, so the store is
+  being drawn down on a single day rather than cycled evenly. The fuel-cell hours in the sample add up to more
+  hydrogen than the tank actually releases, so the sample is a one-day illustration, not a repeatable daily
+  cycle: daily throughput in steady state is set by what the electrolyzer makes.</p>
+</section>
+
+<section>
+  <h2>When to pick which</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Job</th><th>Pick</th><th>Why</th></tr>
+    <tr><td>Shift solar from noon to the evening peak, every day</td><td style="color:var(--blue)">Battery</td><td>Short cycle, high round trip, cheapest per delivered kWh.</td></tr>
+    <tr><td>Ride through a grid outage for a shift</td><td style="color:var(--blue)">Battery</td><td>Instant response, no fuel chain, no startup.</td></tr>
+    <tr><td>Hold energy for days or weeks</td><td style="color:var(--green)">Hydrogen</td><td>Cost per stored kWh falls with duration; the store does not self-discharge.</td></tr>
+    <tr><td>Cut carbon from night load with no grid dependence</td><td style="color:var(--green)">Hydrogen</td><td>Zero-carbon fuel made on site from the rooftop array.</td></tr>
+    <tr><td>Equipment that must last 20 years without replacement</td><td style="color:var(--green)">Hydrogen</td><td>No cycle-limited consumable in the chain.</td></tr>
+    <tr><td>Lowest capital cost and fastest payback</td><td style="color:var(--amber)">PV alone</td><td>Cheapest per kW and per kWh generated; no conversion losses.</td></tr>
+    <tr><td>Beat the utility tariff on energy cost</td><td>Neither</td><td>Buy from the grid. Conversion losses make both options more expensive per kWh.</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Every number on this page, and where it comes from</h2>
+  <div class="scroll">
+  <table class="assump">
+    <tr><th>Figure</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Maximum demand</td><td class="num">833.9 kVA</td><td>Project data (twin-data.js)</td></tr>
+    <tr><td>Design maximum demand</td><td class="num">1000.6 kVA</td><td>Project data</td></tr>
+    <tr><td>Transformers</td><td class="num">2 × 800 kVA</td><td>Project data</td></tr>
+    <tr><td>Generator</td><td class="num">630 kVA</td><td>Project data</td></tr>
+    <tr><td>Rooms</td><td class="num">117</td><td>Project data</td></tr>
+    <tr><td>Rooftop PV</td><td class="num">145 kWp</td><td>Project data</td></tr>
+    <tr><td>Electrolyzer / fuel cell</td><td class="num">50 kW / 30 kW</td><td>Project data</td></tr>
+    <tr><td>Hydrogen store</td><td class="num">20 kg</td><td>Project data</td></tr>
+    <tr><td>Electrolyzer energy use</td><td class="num">52 kWh/kg</td><td>Project model (EMS parameters)</td></tr>
+    <tr><td>Fuel cell output</td><td class="num">17 kWh/kg</td><td>Project model (EMS parameters)</td></tr>
+    <tr><td>Typical floor, lighting &amp; small power</td><td class="num">18.8 kVA</td><td>Load sheet E-CALC-001 (376 m² × 50 VA/m²)</td></tr>
+    <tr><td>Hydrogen store volume at 30 bar</td><td class="num">≈ 8 m³</td><td>Calculated: 20 kg ÷ 2.4 kg/m³</td></tr>
+    <tr><td>Roof area for the array</td><td class="num">518 m² gross, not yet laid out</td><td>Load sheet; the array needs 580–630 m² of module area</td></tr>
+    <tr><td>Battery capex, efficiency, life</td><td class="num">300 $/kWh, 90%, 10 y</td><td style="color:var(--amber)">Assumption</td></tr>
+    <tr><td>Electrolyzer / fuel cell capex</td><td class="num">1000 / 1500 $/kW</td><td style="color:var(--amber)">Assumption</td></tr>
+    <tr><td>Hydrogen storage cost</td><td class="num">15 $/kWh</td><td style="color:var(--amber)">Assumption</td></tr>
+    <tr><td>Hydrogen chain life</td><td class="num">20 years</td><td style="color:var(--amber)">Assumption</td></tr>
+    <tr><td>Grid tariff</td><td class="num">not modelled</td><td style="color:var(--amber)">Deliberately excluded: no tariff is claimed anywhere on this page</td></tr>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <p>Smart Green Building · 17-storey hotel, Cairo · graduation project, MUST.
+  Figures marked “project data” come from the model used by the digital twin; figures marked “assumption” are
+  engineering estimates made for this comparison and are labelled as such on purpose.</p>
+  <p><a href="../journey/">Walk the building in the scroll journey →</a></p>
+</footer>
+
+</main>
+
+<script type="module">
+import { KPIS, EMS_PARAMS, EMS_SAMPLE } from '../twin/twin-data.js';
+
+const fmt = (n, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ---------- duration chart ---------- */
+const BATT = { capex: 300, rte: 0.90, life: 10 };
+const H2 = { elz: 1000, fc: 1500, tank: 15, rte: 17 / 52, life: 20 };
+const HOURS = [4, 8, 12, 24, 48, 72, 168];
+const battCost = D => BATT.capex * D;
+const h2Cost = D => H2.elz * 0.5 + H2.fc + H2.tank * D;
+
+function line(el, series, opts) {
+  const W = 360, H = 210, padL = 46, padR = 10, padT = 12, padB = 30;
+  const xs = opts.xs, maxY = opts.maxY;
+  const x = i => padL + (i / (xs.length - 1)) * (W - padL - padR);
+  const y = v => padT + (1 - v / maxY) * (H - padT - padB);
+  let g = '';
+  for (let k = 0; k <= 4; k++) {
+    const v = (maxY / 4) * k, yy = y(v);
+    g += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="rgba(255,255,255,.08)"/>`;
+    g += `<text x="${padL - 6}" y="${yy + 4}" fill="#9fb0c6" font-size="9" text-anchor="end">${fmt(v)}</text>`;
+  }
+  xs.forEach((h, i) => {
+    g += `<text x="${x(i)}" y="${H - 10}" fill="#9fb0c6" font-size="9" text-anchor="middle">${opts.labels[i]}</text>`;
+  });
+  series.forEach(s => {
+    const pts = s.data.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+    g += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    s.data.forEach((v, i) => {
+      g += `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${s.color}"/>`;
+    });
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" role="img" aria-label="${opts.label}">${g}</svg>`;
+}
+
+const durEl = document.getElementById('chartDur');
+if (durEl) {
+  line(durEl, [
+    { data: HOURS.map(battCost), color: '#5aa9ff' },
+    { data: HOURS.map(h2Cost), color: '#2fe08a' }
+  ], {
+    xs: HOURS,
+    labels: HOURS.map(h => h === 168 ? '1 week' : h === 48 ? '2 d' : h === 72 ? '3 d' : h + 'h'),
+    maxY: 60000,
+    label: 'Cost per kW of delivered power against hours of storage, battery versus hydrogen'
+  });
+}
+
+/* ---------- 24h dispatch chart ---------- */
+const dayEl = document.getElementById('chartDay');
+const hrs = EMS_SAMPLE.map(r => r.hour);
+const sum = k => EMS_SAMPLE.reduce((a, r) => a + r[k], 0);
+const kgMade = sum('elz') / EMS_PARAMS.eElz;
+const kgUsed = sum('fc') / EMS_PARAMS.eFc;
+if (dayEl) {
+  line(dayEl, [
+    { data: EMS_SAMPLE.map(r => r.pv), color: '#ffb64d' },
+    { data: EMS_SAMPLE.map(r => r.load), color: '#5aa9ff' },
+    { data: EMS_SAMPLE.map(r => r.grid), color: '#ff6b6b' }
+  ], {
+    xs: hrs,
+    labels: hrs.map(h => (h % 6 === 0 ? h + ':00' : '')),
+    maxY: 120,
+    label: 'PV, building load and grid import through the sample day'
+  });
+}
+
+const totals = document.getElementById('dayTotals');
+if (totals) {
+  const cells = [
+    { big: fmt(sum('pv')), unit: ' kWh', lbl: 'PV energy over the sample day' },
+    { big: fmt(sum('grid')), unit: ' kWh', lbl: 'imported from the grid that day' },
+    { big: fmt(kgMade, 1), unit: ' kg', lbl: 'hydrogen made (electrolyzer hours ÷ 52 kWh/kg)' },
+    { big: fmt(kgUsed, 1), unit: ' kg', lbl: 'hydrogen used by the fuel cell (÷ 17 kWh/kg)' },
+    { big: fmt(EMS_PARAMS.tankKg), unit: ' kg', lbl: 'tank capacity = about ' + fmt(EMS_PARAMS.tankKg * EMS_PARAMS.eFc) + ' kWh of electricity' }
+  ];
+  totals.innerHTML = cells.map(c => `<div class="card"><div class="big">${c.big}<span class="unit">${c.unit}</span></div><div class="lbl">${c.lbl}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

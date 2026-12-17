@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Green Building · The scroll journey</title>
+<meta name="description" content="Scroll the 17-storey hotel: from the tower at dusk, over the rooftop PV and hydrogen plant, down the glass facade, into a guest floor and into the room. Graduation project, MUST.">
+<meta name="theme-color" content="#070b12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"../twin/vendor/three.module.js","three/addons/":"../twin/vendor/"}}</script>
+<link rel="stylesheet" href="journey.css">
+</head>
+<body>
+<canvas id="scene" aria-label="3D journey through the hotel"></canvas>
+<div class="media" id="media" aria-hidden="true">
+  <video class="media-el" data-media="hero" muted loop playsinline autoplay preload="metadata" poster="media/hero-poster.webp">
+    <source src="media/tower.mp4" type="video/mp4">
+  </video>
+  <div class="media-el" data-media="roof">
+    <img src="media/roof.webp" alt="" loading="lazy" decoding="async">
+  </div>
+  <video class="media-el" data-media="facade" muted loop playsinline preload="metadata" poster="media/facade-poster.webp">
+    <source src="media/tower.mp4" type="video/mp4">
+  </video>
+  <div class="media-el" data-media="lobby">
+    <img src="media/lobby.webp" alt="" loading="lazy" decoding="async">
+  </div>
+  <div class="media-el room-still" aria-hidden="true">
+    <img src="media/room-poster.webp" alt="" loading="lazy" decoding="async">
+  </div>
+  <video class="media-el" data-media="room" muted loop playsinline preload="metadata" poster="media/room-poster.webp">
+    <source src="media/room.mp4" type="video/mp4">
+  </video>
+</div>
+<div class="media-dip" id="media-dip" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="../">← Project dashboard</a>
+  <a class="back" href="../why-hydrogen/" style="margin-left:auto;border-color:rgba(56,189,248,.45);color:#9ad9ff">Why hydrogen →</a>
+  <span class="tag">Scroll journey · graduation project</span>
+</header>
+
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<nav class="rail" aria-label="Journey stops">
+  <button data-stop="0" class="on" aria-current="true"><span>Exterior</span><i></i></button>
+  <button data-stop="1"><span>Roof &amp; energy</span><i></i></button>
+  <button data-stop="2"><span>Facade</span><i></i></button>
+  <button data-stop="3"><span>Lobby</span><i></i></button>
+  <button data-stop="4"><span>Floor</span><i></i></button>
+  <button data-stop="5"><span>Room</span><i></i></button>
+</nav>
+
+<div id="hud" class="hud" aria-live="polite"></div>
+
+<main>
+  <section class="step" data-stage="0">
+    <div class="cap on">
+      <p class="eyebrow"><span class="pulse"></span>17-storey hotel · Cairo</p>
+      <h1>Smart Green Building</h1>
+      <p class="lead">A 17-floor hotel with a rooftop PV array, green hydrogen storage and an IoT energy management system.</p>
+      <p class="ar" lang="ar">فندق 17 دور بسطح شمسي وهيدروجين أخضر ونظام إدارة طاقة.</p>
+      <p class="hint"><i></i>Scroll</p>
+    </div>
+  </section>
+
+  <section class="step" data-stage="1">
+    <div class="cap">
+      <p class="eyebrow">Stop 2 of 6 · roof</p>
+      <h2>Rooftop energy</h2>
+      <p class="lead">145 kWp of PV across the roof, a 50 kW electrolyzer making hydrogen, a 30 kW fuel cell and a 20 kg store.</p>
+    </div>
+  </section>
+
+  <section class="step" data-stage="2">
+    <div class="cap">
+      <p class="eyebrow">Stop 3 of 6 · facade</p>
+      <h2>Down the facade</h2>
+      <p class="lead">Every floor carries its own board and metering, from the rooftop plant down to the podium.</p>
+    </div>
+  </section>
+
+  <section class="step" data-stage="3">
+    <div class="cap">
+      <p class="eyebrow">Stop 4 of 6 · arrival</p>
+      <h2>The lobby</h2>
+      <p class="lead">Reception, lobby lighting, lifts and the podium services sit on their own board on the ground floor.</p>
+    </div>
+  </section>
+
+  <section class="step" data-stage="4">
+    <div class="cap">
+      <p class="eyebrow">Stop 5 of 6 · one guest floor</p>
+      <h2>Inside a typical floor</h2>
+      <p class="lead">Nine rooms with balconies off the corridor, 46 kW connected on the floor.</p>
+    </div>
+  </section>
+
+  <section class="step" data-stage="5">
+    <div class="cap">
+      <p class="eyebrow">Stop 6 of 6 · the room</p>
+      <h2>Into the room</h2>
+      <p class="lead">About 4.2 kW per room: fan coil, water heater, lighting and sockets, on a key-card system.</p>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="journey.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/* Light theme only. Every rule is scoped to body.light, so the dark theme
+   (the default :root palette in main.css) is untouched by this file. */
+/* ============ LIGHT THEME (designed, not inverted) ============ */
+body.light {
+  --bg: #F6F4EF;
+  --bg-gradient: none;
+  --card: #FFFFFF;
+  --card-hover: #FFFFFF;
+  --card2: #F1EEE7;
+  --card3: #E9E5DB;
+  --line: rgba(26, 31, 38, 0.12);
+  --line-strong: rgba(26, 31, 38, 0.22);
+  --text: #1A1F26;
+  --text-pure: #0D1117;
+  --muted: #566070;
+  --muted-dark: #78828F;
+  --green: #0B6E4F;
+  --green-glow: rgba(11, 110, 79, 0.10);
+  --sky: #0F6A9B;
+  --sky-glow: rgba(15, 106, 155, 0.10);
+  --amber: #9A5B00;
+  --amber-glow: rgba(154, 91, 0, 0.10);
+  --red: #A8261C;
+  --red-glow: rgba(168, 38, 28, 0.10);
+  --blue: #1F5FA8;
+  --violet: #5B3FA8;
+  --shadow-sm: 0 1px 2px rgba(20, 24, 30, 0.06);
+  --shadow-md: 0 6px 18px rgba(20, 24, 30, 0.08);
+  --shadow-lg: 0 18px 40px rgba(20, 24, 30, 0.10);
+  color-scheme: light;
+}
+body.light #side {
+  background: #FFFFFF;
+  border-right: 1px solid var(--line);
+}
+body.light #side .brand-title { color: var(--text-pure); }
+body.light #side .brand-sub { color: var(--muted); }
+body.light #side .tools-panel {
+  background: #F6F4EF;
+  border-top: 1px solid var(--line);
+}
+body.light #side .tools-grid button {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+body.light #side .tools-grid button:hover { background: var(--card2); }
+body.light .nav-item { color: var(--text); }
+body.light .nav-item:hover { background: var(--card2); }
+body.light .nav-item.active {
+  background: rgba(11, 110, 79, 0.10);
+  color: var(--green);
+}
+body.light .nav-item.active .nav-ar { color: rgba(11, 110, 79, 0.75); }
+body.light .top-bar {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid var(--line);
+}
+body.light .ph h1, body.light .ph h1 .main-t { color: var(--text-pure); }
+body.light thead { background: #F1EEE7; }
+body.light thead th { color: var(--muted); }
+body.light .card, body.light .kpi { border: 1px solid var(--line); }
+body.light .card:hover, body.light .kpi:hover { border-color: var(--line-strong); }
+
+body.light h1, body.light h2, body.light h3 { color: var(--text-pure); }
+body.light thead, body.light thead th { background: #F1EEE7 !important; color: var(--muted); }
+body.light tbody tr:hover { background: rgba(11, 110, 79, 0.05); }
+body.light .modal-dialog { background: #FFFFFF; border: 1px solid var(--line); color: var(--text); }
+body.light .modal-footer { background: #F6F4EF; border-top: 1px solid var(--line); }
+body.light .toast { background: #FFFFFF; color: var(--text-pure); border: 1px solid var(--line); box-shadow: var(--shadow-md); }
+body.light #tip { background: #1A1F26; color: #FFFFFF; }
+body.light .deadline-chip { background: rgba(15, 106, 155, 0.10); color: var(--sky); border-color: rgba(15, 106, 155, 0.28); }
+
+body.light thead th { color: #4c5665 !important; }
