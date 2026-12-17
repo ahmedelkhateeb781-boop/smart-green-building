@@ -1299,3 +1299,75 @@ button.primary, .btn.primary { box-shadow: none; }
   .filters select { width: 100%; min-width: 0; }
   .filters button { flex: 1 1 calc(50% - 12px); }
 }
+
+/* ==========================================================================
+   IMPROVEMENT PASS (Dec 18): RTL Arabic, mobile tables, twin placeholders,
+   completed-countdown state
+   ========================================================================== */
+
+/* --- Tables: scroll inside their card, never crush columns --- */
+.tablewrap { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.tablewrap table { min-width: 620px; }
+.tablewrap table.tbl-schedule { min-width: 1020px; }
+.tablewrap table.tbl-raci { min-width: 720px; }
+.tablewrap table.tbl-risk { min-width: 880px; }
+.tablewrap table.tbl-deliverables { min-width: 760px; }
+.tablewrap th { white-space: nowrap; }
+.tablewrap td { overflow-wrap: anywhere; }
+#gantt-chart-container { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+img, video, iframe, svg { max-width: 100%; }
+#main { overflow-x: hidden; }
+
+/* --- 3D twin placeholders (poster + loading label until iframe loads) --- */
+.twin-poster {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+.twin-loading {
+  position: absolute; inset-inline: 0; top: 18px; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  color: #e8eef6; font-size: 13px; font-weight: 600;
+  text-shadow: 0 1px 8px rgba(0,0,0,.8); pointer-events: none;
+  transition: opacity .4s ease;
+}
+.twin-spinner {
+  width: 18px; height: 18px; border-radius: 50%; flex: none;
+  border: 2px solid rgba(255,255,255,.25); border-top-color: #34d399;
+  animation: twinSpin .9s linear infinite;
+}
+@keyframes twinSpin { to { transform: rotate(360deg); } }
+#twinHero.loaded .twin-loading, .twin-frame.loaded .twin-loading { opacity: 0; }
+#twinHero iframe, .twin-frame iframe { z-index: 1; }
+#twinHero .hero-copy { z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .twin-spinner { animation: none; } }
+
+/* --- Completed countdown --- */
+.count .count-done b { color: var(--green); }
+
+/* --- Arabic mode: real RTL + Arabic line as the primary heading line --- */
+html[data-lang="ar"] body { font-family: "Cairo", "Plus Jakarta Sans", sans-serif; }
+html[dir="rtl"] #side { border-right: 0; border-left: 1px solid var(--line); }
+html[dir="rtl"] table { text-align: right; }
+html[dir="rtl"] .milestone { border-left: 1px solid var(--line); border-right: 3px solid var(--grey, #64748b); }
+html[dir="rtl"] .milestone.done { border-right-color: var(--green); }
+html[dir="rtl"] .milestone.late { border-right-color: var(--red); }
+html[dir="rtl"] .milestone.risk { border-right-color: var(--amber); }
+html[dir="rtl"] .milestone.track { border-right-color: var(--sky); }
+html[dir="rtl"] input[type="date"], html[dir="rtl"] input[type="number"],
+html[dir="rtl"] .count b { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] .lang-toggle button:first-child { border-radius: 0 7px 7px 0; }
+html[dir="rtl"] .lang-toggle button:last-child { border-radius: 7px 0 0 7px; }
+@media (max-width: 900px) {
+  html[dir="rtl"] #side { left: auto; right: -100%; }
+  html[dir="rtl"] #side.open { right: 0; }
+}
+/* De-crowd: Arabic subtitle gets its own line at readable size instead of
+   trailing the English heading in small muted text. */
+html[data-lang="ar"] .ph h1 .ar { font-size: 17px; color: var(--text); }
+html[data-lang="ar"] .card h3 .ar,
+html[data-lang="ar"] .kpi .lab .ar {
+  display: block; margin-top: 2px; font-size: 13px; font-weight: 700;
+  color: var(--text); letter-spacing: 0;
+}
+html[data-lang="ar"] .nav-ar { font-size: 12px; opacity: .9; }
+html[data-lang="ar"] .count span .ar { display: block; font-size: 11px; }

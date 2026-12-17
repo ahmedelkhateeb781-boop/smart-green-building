@@ -392,3 +392,10 @@ body.hero, body.hero canvas { touch-action: pan-y; }
     max-width: none;
   }
 }
+
+/* Loading screen shows the building poster instead of a black void */
+#loading {
+  background:
+    linear-gradient(rgba(7,11,18,.72), rgba(7,11,18,.86)),
+    url("../media/hero.webp") center/cover no-repeat, var(--bg);
+}

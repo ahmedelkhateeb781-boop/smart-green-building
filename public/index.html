@@ -13,7 +13,10 @@
       if (!edit) d.classList.add('public-view');
       var lang = 'en';
       try { lang = localStorage.getItem('sgb_lang') || 'en'; } catch (e) {}
+      if (lang !== 'ar') lang = 'en';
       d.setAttribute('data-lang', lang);
+      d.setAttribute('lang', lang);
+      d.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     })();
   </script>
 
@@ -37,8 +40,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Core Theme & Components Stylesheets -->
-  <link rel="stylesheet" href="styles/main.css?v=16">
-  <link rel="stylesheet" href="styles/components.css?v=12">
+  <link rel="stylesheet" href="styles/main.css?v=17">
+  <link rel="stylesheet" href="styles/components.css?v=13">
   <link rel="stylesheet" href="styles/light.css?v=1">
 </head>
 <body>
@@ -605,9 +608,9 @@
 
   <!-- Core Scripts -->
   <script src="scripts/data-store.js?v=14"></script>
-  <script src="scripts/charts.js?v=10"></script>
+  <script src="scripts/charts.js?v=11"></script>
   <script src="scripts/plans-manager.js?v=9"></script>
   <script src="scripts/edit-engine.js?v=8"></script>
-  <script src="scripts/app.js?v=19"></script>
+  <script src="scripts/app.js?v=20"></script>
 </body>
 </html>

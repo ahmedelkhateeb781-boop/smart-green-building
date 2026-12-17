@@ -55,7 +55,9 @@
       const x = d => L + ((d - minDate) / (maxDate - minDate)) * (W - L - R);
       const H = top + tasks.length * rowH + 16;
 
-      let svg = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gantt chart" style="display:block;">`;
+      // Fixed pixel width (min 780) inside the overflow-x container, so on
+      // phones the Gantt scrolls sideways instead of shrinking to illegible.
+      let svg = `<svg width="${W}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gantt chart" style="display:block; min-width:780px;">`;
 
       // Vertical Weekly Calendar Grid lines
       const ticks = [];

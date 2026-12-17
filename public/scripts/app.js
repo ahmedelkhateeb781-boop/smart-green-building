@@ -98,6 +98,10 @@
 
       this.store.subscribe((state, ctx) => {
         if (ctx.type === 'save') return;
+        // Cloud state can replace plans/tasks after first paint; keep the
+        // sidebar badges (plans/schedule counts) in sync with it.
+        this.renderSidebar();
+        this.updateActiveNav();
         this.renderActivePage();
         this.updateTopDeadlineIndicator();
       });
@@ -133,9 +137,28 @@
     setLang(lang, silent = false) {
       lang = lang === 'ar' ? 'ar' : 'en';
       document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang);
+      document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
       try { localStorage.setItem('sgb_lang', lang); } catch (e) { /* ignore */ }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.classList.toggle('on', b.dataset.langBtn === lang));
       if (!silent) this.drawActivePageCharts();
+    }
+
+    scrollMainToTop() {
+      const main = document.getElementById('main');
+      if (!main) return;
+      // #main has scroll-behavior:smooth, which turns a plain
+      // scrollTop = 0 into a slow animated scroll that later renders
+      // (cloud state, charts) interrupt mid-page. Jump instantly, and
+      // repeat next frame once the new section has laid out.
+      const jump = () => {
+        main.style.scrollBehavior = 'auto';
+        main.scrollTop = 0;
+        window.scrollTo(0, 0);
+        main.style.scrollBehavior = '';
+      };
+      jump();
+      requestAnimationFrame(jump);
     }
 
     initRouter() {
@@ -145,8 +168,9 @@
         this.currentPage = found ? found.id : 'home';
         this.updateActiveNav();
         this.renderActivePage();
-        const main = document.getElementById('main');
-        if (main) main.scrollTop = 0;
+        this.scrollMainToTop();
+        const side = document.getElementById('side');
+        if (side) side.classList.remove('open');
       };
 
       window.addEventListener('hashchange', handleRoute);
@@ -156,6 +180,11 @@
     }
 
     navigateTo(pageId) {
+      if (window.location.hash === '#' + pageId) {
+        // Same hash: no hashchange fires, so just go to the top.
+        this.scrollMainToTop();
+        return;
+      }
       window.location.hash = pageId;
     }
 
@@ -387,7 +416,7 @@
       } else if (diffDays === 0) {
         preview.innerHTML = `الموعد المختار: <b style="color:var(--amber);">${formatted}</b> &nbsp;·&nbsp; <b>اليوم هو موعد التسليم والمناقشة!</b>`;
       } else {
-        preview.innerHTML = `الموعد المختار: <b style="color:var(--red);">${formatted}</b> &nbsp;·&nbsp; <span style="color:var(--red);">التاريخ في الماضي (-${Math.abs(diffDays)} يوم)</span>`;
+        preview.innerHTML = `الموعد المختار: <b style="color:var(--amber);">${formatted}</b> &nbsp;·&nbsp; <span style="color:var(--amber);">هذا الموعد مرّ بالفعل (منذ ${Math.abs(diffDays)} يوم)</span>`;
       }
     }
 
@@ -416,10 +445,17 @@
 
     updateTopDeadlineIndicator() {
       const sub = this.store.get('meta.submission');
+      const passed = this.store.getDaysToSubmission() < 0;
       ['top-deadline-text', 'top-deadline-chip-text'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.textContent = window.SGB_UTILS.formatDate(sub);
+        if (el) el.textContent = window.SGB_UTILS.formatDate(sub) + (passed ? ' ✓' : '');
       });
+      const chip = document.getElementById('top-deadline-chip');
+      if (chip) {
+        const word = chip.querySelector('.chip-word');
+        if (word) word.textContent = passed ? ' Defense held:' : ' Defense:';
+        chip.title = passed ? 'Final submission & defense date has passed' : 'Final submission & defense date';
+      }
     }
 
     handleDeadlineChange(newDate) {
@@ -587,7 +623,7 @@
             <div style="background:var(--card2); padding:12px; border-radius:8px; border:1px solid var(--line);">
               <div class="small muted">Project Defense Status</div>
               <div style="font-size:18px; font-weight:800; color:var(--text-pure);">${pct != null ? pct + '% of reported tasks' : 'No progress reported'}</div>
-              <div class="small muted">${reportedCount} of ${tasks.length} tasks carry a progress figure · ${this.store.getDaysToSubmission()} days to Final Defense</div>
+              <div class="small muted">${reportedCount} of ${tasks.length} tasks carry a progress figure · ${(() => { const d = this.store.getDaysToSubmission(); return d > 0 ? d + ' days to Final Defense' : d === 0 ? 'Final Defense is today' : 'Final Defense held on ' + window.SGB_UTILS.formatDate(this.store.get('meta.submission')); })()}</div>
             </div>
           </div>
         </div>
@@ -771,6 +807,15 @@
       const subStr = this.store.get('meta.submission');
       const subDate = new Date(subStr + 'T00:00:00');
       const now = new Date();
+      // The defense day itself counts as day zero; after it, show a
+      // completed state instead of a frozen 0 / negative countdown.
+      if (now.getTime() >= subDate.getTime() + window.SGB_UTILS.DAY_MS) {
+        el.innerHTML = `
+          <div class="count-done"><b>✓</b><span>Defense held <span class="ar" lang="ar">· تمت المناقشة</span></span></div>
+          <div><b>${window.SGB_UTILS.formatDate(subStr)}</b><span>Final submission <span class="ar" lang="ar">· التسليم النهائي</span></span></div>
+        `;
+        return;
+      }
       const diff = Math.max(0, subDate.getTime() + window.SGB_UTILS.DAY_MS - now.getTime());
 
       const d = Math.floor(diff / window.SGB_UTILS.DAY_MS);
@@ -821,8 +866,10 @@
     heroMarkup() {
       return `
         <section id="twinHero" aria-label="3D digital twin">
+          <img class="twin-poster" src="media/hero.webp" alt="" aria-hidden="true" decoding="async">
+          <div class="twin-loading" aria-hidden="true"><span class="twin-spinner"></span>Loading the 3D digital twin…</div>
           <iframe id="heroTwin" src="twin/index.html?hero=1" title="3D digital twin of the building"
-                  loading="eager" allow="fullscreen"></iframe>
+                  loading="eager" allow="fullscreen" onload="this.closest('#twinHero').classList.add('loaded')"></iframe>
           <div class="hero-copy">
             <p class="hero-eyebrow">Graduation project · Digital twin</p>
             <h1>Smart Green Building</h1>
@@ -921,8 +968,10 @@
     renderTwin() {
       return `
         ${this.createPageHeader('twin')}
-        <div class="card" style="padding:0; overflow:hidden; position:relative; height:calc(100vh - 200px); min-height:520px;">
-          <iframe src="twin/index.html?v=4" title="3D Digital Twin" loading="lazy" allow="fullscreen" style="position:absolute; inset:0; width:100%; height:100%; border:0; display:block;"></iframe>
+        <div class="card twin-frame" style="padding:0; overflow:hidden; position:relative; height:calc(100vh - 200px); min-height:520px;">
+          <img class="twin-poster" src="media/hero.webp" alt="" aria-hidden="true" decoding="async">
+          <div class="twin-loading" aria-hidden="true"><span class="twin-spinner"></span>Loading the 3D digital twin…</div>
+          <iframe src="twin/index.html?v=4" title="3D Digital Twin" loading="lazy" allow="fullscreen" onload="this.closest('.twin-frame').classList.add('loaded')" style="position:absolute; inset:0; width:100%; height:100%; border:0; display:block;"></iframe>
         </div>
         <div class="small muted noprint" style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
           <a href="twin/index.html?v=4" target="_blank" rel="noopener"><button class="primary">⛶ Open full screen</button></a>
@@ -960,10 +1009,10 @@
       const fill = 'position:absolute; inset:0; width:100%; height:100%; border:0;';
       if (!p) return `<div style="${fill} display:flex; align-items:center; justify-content:center; color:#fff;">الرابط ده مش شغال</div>`;
       if (p.type === 'youtube') {
-        return `<iframe src="https://www.youtube-nocookie.com/embed/${esc(p.id)}?rel=0" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen style="${fill}"></iframe>`;
+        return `<iframe src="https://www.youtube-nocookie.com/embed/${esc(p.id)}?rel=0" title="${esc(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen style="${fill} background:#000 url('https://i.ytimg.com/vi/${esc(p.id)}/hqdefault.jpg') center/cover no-repeat;"></iframe>`;
       }
       if (p.type === 'drive') {
-        return `<iframe src="https://drive.google.com/file/d/${esc(p.id)}/preview" title="${esc(v.title)}" allow="autoplay; fullscreen" allowfullscreen style="${fill}"></iframe>`;
+        return `<iframe src="https://drive.google.com/file/d/${esc(p.id)}/preview" title="${esc(v.title)}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen style="${fill} background:#0b1420;"></iframe>`;
       }
       return `<video controls preload="none" playsinline width="1024" height="576" ${v.poster ? 'poster="' + esc(v.poster) + '"' : ''} style="${fill} background:#000;"><source src="${esc(p.src)}">Your browser cannot play this video.</video>`;
     }
@@ -1064,7 +1113,7 @@
               <div class="small" style="color:var(--sky); font-weight:800; font-size:13px;">
                 🎯 Final submission & defense <span class="ar" lang="ar">· موعد المناقشة والتسليم النهائي</span>
               </div>
-              <div class="small muted" style="margin-top:4px;"><b style="color:var(--text-pure); font-size:14px;">${subDate}</b></div>
+              <div class="small muted" style="margin-top:4px;"><b style="color:var(--text-pure); font-size:14px;">${subDate}</b>${days < 0 ? ' <span style="color:var(--green); font-weight:700;">✓ held · تمت المناقشة</span>' : ''}</div>
             </div>`}
             <div class="submission-deadline-box edit-only" style="margin-top: 18px; cursor:pointer;" onclick="window.SGBApp.openDeadlineModal()" title="انقر لتعديل موعد المناقشة والتسليم النهائي">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -1124,7 +1173,7 @@
             <span class="go">↗</span>
             <div class="lab">Project Schedule <span class="ar" lang="ar">حالة الإنجاز</span></div>
             <div class="val" style="color:var(--text-pure);">${tc.done}<small style="font-size:14px; font-weight:600;"> of ${tc.total} tasks closed</small></div>
-            <div class="sub">${tc.inProgress} in progress · ${tc.behind} behind · defense ${subDate} (${days} days)</div>
+            <div class="sub">${tc.inProgress} in progress · ${tc.behind} behind · defense ${subDate} (${days > 0 ? days + ' days to go' : days === 0 ? 'today' : 'held ✓'})</div>
           </div>
         </div>
 
@@ -1318,7 +1367,7 @@
               </div>
             </div>
             <div class="tablewrap">
-              <table>
+              <table class="tbl-deliverables">
                 <thead>
                   <tr>
                     <th>Category</th>
@@ -1687,7 +1736,7 @@
           <div class="milestone track" style="border-left-color:var(--red);">
             <div class="d">${fmt(sub)}</div>
             <div><b>Submission and defense</b></div>
-            <div class="small muted">Final milestone</div>
+            <div class="small muted">${this.store.getDaysToSubmission() < 0 ? 'Final milestone · held ✓' : 'Final milestone'}</div>
           </div>
         </div>
       `;
@@ -1744,7 +1793,7 @@
           <div class="card"><div class="small muted">Tasks Shown</div><div style="font-size:26px; font-weight:700;">${filtered.length}</div></div>
           <div class="card"><div class="small muted">Done</div><div style="font-size:26px; font-weight:700; color:var(--green);">${tc.done}</div></div>
           <div class="card"><div class="small muted">In Progress</div><div style="font-size:26px; font-weight:700; color:var(--sky);">${tc.inProgress}</div></div>
-          <div class="card"><div class="small muted">Behind (at risk, late, reported behind)</div><div style="font-size:26px; font-weight:700; color:var(--amber);">${tc.behind}</div></div>
+          <div class="card"><div class="small muted">${this.store.getDaysToSubmission() < 0 ? 'Finished behind plan (at risk / late vs baseline)' : 'Behind (at risk, late, reported behind)'}</div><div style="font-size:26px; font-weight:700; color:var(--amber);">${tc.behind}</div></div>
           <div class="card"><div class="small muted">No update</div><div style="font-size:26px; font-weight:700; color:var(--muted);">${tc.noUpdate}</div></div>
         </div>
 
@@ -1782,7 +1831,7 @@
             </div>
           </div>
           <div class="tablewrap">
-            <table>
+            <table class="tbl-schedule">
               <thead>
                 <tr>
                   <th>ID</th>
@@ -1950,7 +1999,7 @@
             <h3>RACI Responsibility Matrix <span class="small muted">R: Responsible · A: Accountable · C: Consulted · I: Informed</span></h3>
           </div>
           <div class="tablewrap">
-            <table>
+            <table class="tbl-raci">
               <thead>
                 <tr>
                   <th>Engineering Activity</th>
@@ -1990,7 +2039,7 @@
               <button class="btn sm primary" onclick="window.SGBEdit.openAddRiskModal()">+ Add Risk</button>
             </div>
             <div class="tablewrap">
-              <table>
+              <table class="tbl-risk">
                 <thead>
                   <tr>
                     <th>ID</th>

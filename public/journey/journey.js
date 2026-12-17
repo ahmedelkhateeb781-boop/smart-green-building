@@ -888,25 +888,11 @@ const wantTgt = new THREE.Vector3();
 camera.position.copy(camPos);
 camera.lookAt(camTgt);
 
-/* ---------- post: a little bloom so lit windows and lamps read ---------- */
-let composer = null;
-if (!isPhone && !reduce) {
-  try {
-    const [ec, rp, ub, op] = await Promise.all([
-      import('three/addons/postprocessing/EffectComposer.js'),
-      import('three/addons/postprocessing/RenderPass.js'),
-      import('three/addons/postprocessing/UnrealBloomPass.js'),
-      import('three/addons/postprocessing/OutputPass.js')
-    ]);
-    composer = new ec.EffectComposer(renderer);
-    composer.addPass(new rp.RenderPass(scene, camera));
-    composer.addPass(new ub.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.72, 0.92));
-    composer.addPass(new op.OutputPass());
-    composer.setSize(innerWidth, innerHeight);
-  } catch (e) {
-    composer = null;
-  }
-}
+/* No postprocessing pass: the EffectComposer/UnrealBloom addons were never
+   vendored with this Three.js r180 build, so the previous dynamic imports
+   404'd on every load and bloom silently never ran. The scene is lit to read
+   well without it; re-adding bloom means vendoring the matching r180 addons. */
+const composer = null;
 
 /* ---------- generated media slots ----------
    hero: still photo (parallax, crossfades into the 3D on the way to the roof)
