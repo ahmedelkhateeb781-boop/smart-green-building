@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Green Building · Digital Twin</title>
+<meta name="description" content="Interactive 3D digital twin of the 17-storey hotel: electrical design, rooftop PV, green hydrogen plant and the IoT energy management system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="twin.css?v=12">
+</head>
+<body>
+
+<canvas id="scene" aria-label="3D model of the hotel and its energy plant"></canvas>
+
+<svg id="leaders" aria-hidden="true"></svg>
+<div id="labels" aria-hidden="true"></div>
+<div id="cutLabels" aria-hidden="true"></div>
+
+<header class="hud panel" id="idcard">
+  <p class="eyebrow"><span class="dot"></span>Digital twin · Graduation project</p>
+  <a class="back" href="../#twin">← Project dashboard</a>
+  <h1>Smart Green Building</h1>
+  <p class="sub">17-storey hotel with rooftop PV, a green hydrogen plant and an IoT energy management system.</p>
+  <dl class="stats">
+    <div><dt>Storeys</dt><dd>17</dd></div>
+    <div><dt>Rooms</dt><dd id="kpiRooms">117</dd></div>
+    <div><dt>Max demand</dt><dd id="kpiMd">833.9<i>kVA</i></dd></div>
+    <div><dt>PV array</dt><dd>145<i>kWp</i></dd></div>
+  </dl>
+  <p class="note">3D massing, schematic. The block is drawn at a nominal footprint and is not to the load sheet's floor areas: the sheet gives 518 m² gross per guest floor (376 m² of room area) and a 518 m² roof. The per-floor loads are the load sheet's.</p>
+</header>
+
+<section class="hud panel ems" id="ems">
+  <button class="panel-head" id="emsToggle" aria-expanded="true">
+    <span>Energy now</span><b id="clock">13:00</b>
+  </button>
+  <div class="ems-body" id="emsBody">
+    <p class="mode" id="mode">PV surplus → hydrogen production</p>
+    <div class="bars" id="bars"></div>
+    <svg id="spark" viewBox="0 0 240 66" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <p class="foot">Simulated 24-hour dispatch · modelled PV 145 kWp</p>
+  </div>
+</section>
+
+<aside class="hud panel floors" id="floorsPanel">
+  <button class="panel-head" id="floorsToggle" aria-expanded="false">
+    <span>Floors</span><b>20</b>
+  </button>
+  <ol id="floorList"></ol>
+</aside>
+
+<section class="hud panel inspector" id="inspector" hidden>
+  <button class="close" id="inspClose" aria-label="Close floor details">×</button>
+  <p class="eyebrow" id="inspCode">L-05</p>
+  <h2 id="inspName">Guest floor</h2>
+  <dl class="insp-grid" id="inspGrid"></dl>
+  <p class="insp-notes" id="inspNotes"></p>
+  <dl class="insp-rooms" id="inspRooms" hidden></dl>
+</section>
+
+<nav class="dock" id="dock" aria-label="Twin controls">
+  <div class="group tour">
+    <button id="tourPrev" aria-label="Previous stop">‹</button>
+    <span class="tourdots" id="tourDots" role="tablist" aria-label="Tour stops"></span>
+    <button id="tourNext" aria-label="Next stop">›</button>
+  </div>
+  <div class="group time">
+    <label for="time">Hour</label>
+    <input id="time" type="range" min="0" max="23" step="1" value="13">
+    <output id="timeOut">13:00</output>
+  </div>
+  <div class="group toggles">
+    <button id="btnLoad" aria-pressed="false">Load</button>
+    <button id="btnLabels" class="on" aria-pressed="true">Labels</button>
+    <button id="btnCut" aria-pressed="false">Floor cutaway</button>
+    <button id="btnReset">Reset</button>
+  </div>
+</nav>
+
+<p class="tourcap" id="tourCap" aria-live="polite"></p>
+<p class="hint" id="hint">Drag to orbit · scroll to zoom · click a floor for its cutaway</p>
+
+<div id="loading"><span class="spinner"></span>Building the digital twin…</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+<script type="module" src="twin.js?v=14"></script>
+</body>
+</html>
