@@ -55,7 +55,8 @@ body.webgl .fallback{opacity:0}
 .vignette{
   position:fixed;inset:0;z-index:2;pointer-events:none;
   background:
-    linear-gradient(90deg,rgba(18,11,6,.55) 0%,rgba(18,11,6,0) 46%),
+    linear-gradient(0deg,rgba(12,7,3,.72) 0%,rgba(12,7,3,0) 42%),
+    linear-gradient(90deg,rgba(18,11,6,.62) 0%,rgba(18,11,6,0) 50%),
     radial-gradient(120% 90% at 50% 45%,rgba(0,0,0,0) 48%,rgba(10,6,3,.5) 100%);
 }
 
@@ -127,11 +128,16 @@ main{position:relative;z-index:3}
 .cap h2{font-weight:500}
 .cap h2 b{font-weight:800}
 .cap .lead{
-  margin:0;font-size:clamp(13.5px,3.4vw,16.5px);line-height:1.6;color:#e9dcc2;max-width:44ch;
-  text-shadow:0 1px 18px rgba(0,0,0,.75);
+  margin:0;font-size:clamp(13.5px,3.4vw,16.5px);line-height:1.6;color:#f6ecd6;max-width:44ch;
+  text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 22px rgba(0,0,0,.85);
 }
 .cap .lead b{color:#fff}
-.cap .ar{margin:10px 0 0;font-family:"Cairo",sans-serif;font-size:14.5px;color:var(--muted);direction:rtl;text-align:left}
+.cap .ar{
+  margin:12px 0 0;font-family:"Cairo",sans-serif;font-weight:700;
+  font-size:clamp(17px,4.4vw,20px);line-height:1.65;color:#f3e3bd;
+  direction:rtl;text-align:left;max-width:44ch;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 20px rgba(0,0,0,.9);
+}
 .cap .hint{
   display:flex;align-items:center;gap:10px;margin:22px 0 0;
   font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);
@@ -161,7 +167,7 @@ main{position:relative;z-index:3}
   .rail{right:12px}
   .rail .lbl{display:none}
   .top .brand{display:none}
-  .cap{margin-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .cap{margin-bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-snap-type:none}
@@ -170,3 +176,106 @@ main{position:relative;z-index:3}
   .cap,.fallback,.fallback .fb,.rail .lbl{transition:none}
   .cap .hint i::after{animation:none}
 }
+
+/* ==========================================================================
+   MASTERPIECE PASS (v3): chapter typography, progress %, film clip card.
+   Signature recurs: brass on charcoal-brown, Playfair numerals, one ease.
+   ========================================================================== */
+::selection{background:var(--brass);color:#171008}
+.cap{position:relative;isolation:isolate}
+/* soft scrim behind every caption so type stays legible over the lit city,
+   the bright facade and the dusk finale alike (no hard-edged panel) */
+.cap::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:-28px -36px -24px -36px;
+  background:radial-gradient(ellipse 72% 72% at 38% 55%,rgba(10,6,3,.68) 0%,rgba(10,6,3,.42) 52%,rgba(10,6,3,0) 78%);
+}
+.cap .eyebrow{color:#e8c37c;text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 16px rgba(0,0,0,.85)}
+.cap .hint{color:#e2d0ab;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.cap::before{
+  content:attr(data-num);position:absolute;left:-8px;bottom:calc(100% - 18px);
+  font-family:"Playfair Display",serif;font-style:italic;font-weight:500;
+  font-size:clamp(84px,15vw,168px);line-height:1;color:transparent;
+  -webkit-text-stroke:1px rgba(201,160,90,.4);pointer-events:none;
+}
+.cap h1.serif{font-size:clamp(58px,11.5vw,118px)}
+.cap h2{font-size:clamp(42px,8.5vw,84px);line-height:1}
+.cap .lead{font-size:clamp(14.5px,3.6vw,18px)}
+/* caption choreography: children settle in reading order, overlap not queue */
+.cap>*{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .85s cubic-bezier(.16,1,.3,1)}
+.cap.on>*{opacity:1;transform:none}
+.cap.on>*:nth-child(1){transition-delay:.05s}
+.cap.on>*:nth-child(2){transition-delay:.14s}
+.cap.on>*:nth-child(3){transition-delay:.24s}
+.cap.on>*:nth-child(4){transition-delay:.34s}
+.cap.on>*:nth-child(5){transition-delay:.44s}
+.step[data-stage="0"] .cap>*{animation:none} /* entrance handled by .on choreography */
+.progress-pct{
+  /* direction:ltr + generous left padding: the italic Playfair glyphs overhang
+     their box on the left, and "100" must never sit flush against the edge */
+  position:fixed;z-index:6;left:calc(14px + env(safe-area-inset-left));
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  display:flex;align-items:baseline;gap:3px;color:#ecd3a0;direction:ltr;
+  font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;letter-spacing:.08em;
+  font-variant-numeric:tabular-nums;pointer-events:none;overflow:visible;
+  padding:6px 16px 8px 18px;border-radius:999px;
+  background:linear-gradient(90deg,rgba(12,7,3,.78),rgba(12,7,3,.45) 70%,rgba(12,7,3,0));
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 18px rgba(0,0,0,.9);
+}
+.progress-pct b{
+  font-family:"Playfair Display",serif;font-style:italic;font-weight:700;
+  font-size:46px;line-height:1;letter-spacing:0;color:#f0cd8a;padding-left:4px;
+}
+/* film clip card: Flow stage videos, poster-first, hides itself on 404 */
+.clip-card{
+  position:fixed;z-index:5;right:118px;bottom:calc(24px + env(safe-area-inset-bottom));
+  width:min(228px,25vw);margin:0;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(201,160,90,.45);background:rgba(23,16,8,.72);
+  box-shadow:0 24px 54px rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;transform:translateY(16px) scale(.98);pointer-events:none;
+  transition:opacity .7s ease,transform .85s cubic-bezier(.16,1,.3,1);
+}
+.clip-card.show{opacity:1;transform:none}
+.clip-card video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#171008}
+.clip-card figcaption{
+  display:flex;align-items:baseline;gap:8px;padding:6px 10px;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);
+}
+.clip-card .clip-k{color:var(--brass);font-weight:700}
+.clip-card .clip-t{letter-spacing:.04em;text-transform:none;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .num{font-family:"Playfair Display",serif;font-style:italic;font-size:15px;letter-spacing:.02em}
+.rail button{text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 14px rgba(0,0,0,.9)}
+.top .brand{color:#e2d0ab;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.top .back{transition:border-color .3s ease,color .3s ease,background .3s ease}
+.cap .cta{transition:background .3s ease,color .3s ease,border-color .3s ease}
+@media (max-width:900px){
+  .clip-card{right:12px;bottom:auto;top:calc(60px + env(safe-area-inset-top));width:min(168px,40vw)}
+  .cap::before{font-size:clamp(64px,20vw,96px);bottom:calc(100% - 8px)}
+  .progress-pct{left:calc(8px + env(safe-area-inset-left));font-size:13px;padding:5px 13px 7px 15px}
+  .progress-pct b{font-size:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cap>*,.clip-card{transition:none}
+  .cap>*{opacity:1;transform:none}
+}
+
+/* ---------- v5: rail legibility over the lit finale ---------- */
+.rail{
+  z-index:8;padding:14px 10px 14px 18px;border-radius:16px;
+  background:linear-gradient(270deg,rgba(8,5,3,.62),rgba(8,5,3,.28) 70%,transparent);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.rail::before{right:13px}
+.rail button{padding-right:24px}
+.rail button i{right:10px}
+.rail .num{color:rgba(243,234,217,.82)}
+.rail button.on .num{color:var(--brass)}
+.rail .lbl{opacity:.72;transform:none;color:rgba(243,234,217,.88)}
+.rail button:hover .lbl,.rail button:focus-visible .lbl,.rail button.on .lbl{opacity:1}
+@media (max-width:760px){.rail{padding:10px 6px 10px 12px}.rail .lbl{display:none}}
+
+/* ---------- v6: rail label clear of the stage indicator ---------- */
+.rail button{gap:16px;padding-right:38px}
+.rail button i{right:14px}
+.rail::before{right:17px}
+@media (max-width:760px){.rail button{padding-right:30px}.rail button i{right:10px}.rail::before{right:13px}}

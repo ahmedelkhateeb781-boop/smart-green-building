@@ -6,11 +6,16 @@
 <title>Smart Green Building · The tower, built as you scroll</title>
 <meta name="description" content="Scroll and the 17-storey hotel builds itself: structure, facade, interiors, electrical systems, rooftop solar and hydrogen — finished at dusk. Graduation project, MUST.">
 <meta name="theme-color" content="#120b06">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Smart Green Building · The tower, built as you scroll">
+<meta property="og:description" content="Scroll and the 17-storey hotel builds itself — structure, facade, interiors, power, solar and hydrogen, finished at dusk.">
+<meta property="og:image" content="https://red-sun-9f96.ahmedelkhateeb781.workers.dev/media/tower-dusk.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"../twin/vendor/three.module.js"}}</script>
-<link rel="stylesheet" href="journey.css?v=3">
+<link rel="stylesheet" href="journey.css?v=8">
 </head>
 <body>
 <div class="curtain" aria-hidden="true"><span>Smart <em>Green</em> Building</span></div>
@@ -37,6 +42,8 @@
 </header>
 
 <div class="progress" aria-hidden="true"><i></i></div>
+<div class="progress-pct" aria-hidden="true"><b>00</b><span>%</span></div>
+<figure class="clip-card" id="clipCard" aria-hidden="true"><video muted loop playsinline preload="none"></video><figcaption><span class="clip-k">Film</span><span class="clip-t"></span></figcaption></figure>
 
 <nav class="rail" aria-label="Build stages">
   <button data-stop="0" class="on" aria-current="true"><span class="num">01</span><span class="lbl">Structure</span><i></i></button>
@@ -103,6 +110,6 @@
   </section>
 </main>
 
-<script type="module" src="journey-ascent.js?v=1"></script>
+<script type="module" src="journey-ascent.js?v=8"></script>
 </body>
 </html>

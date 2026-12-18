@@ -397,5 +397,138 @@ body.hero, body.hero canvas { touch-action: pan-y; }
 #loading {
   background:
     linear-gradient(rgba(7,11,18,.72), rgba(7,11,18,.86)),
-    url("../media/hero.webp") center/cover no-repeat, var(--bg);
+    url("../media/tower-dusk.webp") center/cover no-repeat, var(--bg);
+}
+
+
+/* ---------- photoreal dusk backdrop + cinematic finish ---------- */
+#photoBackdrop { position: fixed; inset: -3%; z-index: 0; overflow: hidden; background: #101722; pointer-events: none; }
+#photoBackdrop .photo-pan {
+  position: absolute; inset: 0;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  transition: transform 0.45s cubic-bezier(.2,.7,.2,1);
+  will-change: transform;
+}
+#photoBackdrop img {
+  width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 46%;
+  transform-origin: 58% 44%;
+  animation: towerKenBurns 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+#photoBackdrop .photo-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5,9,16,.38), rgba(5,9,16,.05) 34%, rgba(5,9,16,.18) 68%, rgba(3,6,11,.72)),
+    linear-gradient(90deg, rgba(3,7,13,.48), transparent 42%, transparent 72%, rgba(3,7,13,.34));
+}
+@keyframes towerKenBurns {
+  from { transform: scale(1.0) translate3d(-0.7%, 0.4%, 0); }
+  to { transform: scale(1.12) translate3d(0.9%, -1.1%, 0); }
+}
+body.tab-hidden #photoBackdrop img, body.backdrop-offscreen #photoBackdrop img { animation-play-state: paused; }
+#scene { z-index: 1; opacity: 0; transition: opacity 1.35s ease; }
+body.scene-ready #scene { opacity: 1; }
+#vignette {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(2,5,10,.20) 82%, rgba(1,3,7,.48) 100%),
+    linear-gradient(180deg, rgba(2,5,10,.16), transparent 18%, transparent 82%, rgba(2,5,10,.28));
+  mix-blend-mode: multiply;
+}
+#loading { background: linear-gradient(rgba(7,11,18,.34), rgba(7,11,18,.62)); backdrop-filter: blur(1.5px); }
+@media (prefers-reduced-motion: reduce) {
+  #photoBackdrop img { animation: none; transform: scale(1.04); }
+  #photoBackdrop .photo-pan { transition: none; transform: none; }
+  #scene { transition: none; }
+}
+
+/* ---------- fix iteration: video layer + responsive + inspector ---------- */
+#photoBackdrop video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 46%;
+  opacity: 0; transition: opacity 1.2s ease;
+}
+#photoBackdrop video.playing { opacity: 1; }
+#loading { background: linear-gradient(rgba(7,11,18,.18), rgba(7,11,18,.45)); }
+.inspector { max-height: calc(100vh - 190px); overflow-y: auto; }
+.inspector h2 { padding-right: 26px; overflow-wrap: anywhere; }
+.cutlbl { color: #e8eef6; background: rgba(10,16,24,.86); border-color: rgba(255,255,255,.14); }
+.cutlbl.dim { color: #9fb0c2; background: rgba(10,16,24,.66); }
+body.cut-mode #photoBackdrop { filter: brightness(.45) saturate(.8); }
+@media (max-width: 900px) {
+  #btnLabels, #btnReset { display: inline-block; }
+  .dock { flex-wrap: wrap; justify-content: center; overflow: visible; -webkit-mask-image: none; mask-image: none; padding-right: 7px; }
+  .floors { display: flex; }
+}
+@media (max-width: 620px) {
+  #idcard { width: auto; max-width: calc(100vw - 24px); }
+  #idcard h1 { font-size: 15px; }
+  .floors { display: flex; top: 64px; bottom: auto; right: 12px; width: 132px; max-height: 38vh; }
+  .ems { width: 168px; bottom: 118px; }
+  .inspector { bottom: 118px; max-height: 36vh; }
+  .lbl { font-size: 10px; padding: 3px 7px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #photoBackdrop video { display: none; }
+}
+
+
+/* ---------- v4: nothing floats over the poster ----------
+   HUD, dock, labels and caption stay hidden until the first WebGL frame has
+   rendered and the intro camera move has settled (body.scene-ready, set in
+   twin.js); then everything fades in together. */
+.hud, .dock, #labels, #leaders, #cutLabels, .tourcap, .hint {
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+body:not(.scene-ready) .hud,
+body:not(.scene-ready) .dock,
+body:not(.scene-ready) #labels,
+body:not(.scene-ready) #leaders,
+body:not(.scene-ready) #cutLabels,
+body:not(.scene-ready) .tourcap,
+body:not(.scene-ready) .hint {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none !important;
+}
+body.scene-live #scene { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .hud, .dock, #labels, #leaders, #cutLabels, .tourcap, .hint { transition: none; }
+}
+
+/* ---------- v5 final polish: glassier, smaller panels; poster first paint ---------- */
+:root { --panel: rgba(10, 15, 23, 0.60); }
+.hud { backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); border-color: rgba(255,255,255,0.13); }
+#idcard { width: 274px; padding: 12px 14px 10px; }
+#idcard h1 { font-size: 19px; }
+#idcard .sub { font-size: 11.5px; }
+.ems { left: 302px; width: 254px; }
+.floors { width: 186px; }
+.floors.collapsed #floorList { display: none; }
+.panel-head { padding: 9px 13px; letter-spacing: 0.05em; text-transform: uppercase; font-size: 11px; }
+html, body { background: #101722 url("../media/tower-dusk.webp") center/cover no-repeat; }
+@media (max-width: 900px) {
+  .ems { left: auto; width: 176px; }
+  #idcard { width: 232px; }
+}
+@media (max-width: 620px) {
+  #idcard { width: auto; }
+  .floors { width: 132px; }
+}
+
+/* ---------- v6: compact identity/EMS/floors so the building owns the frame ---------- */
+#idcard { width: 238px; padding: 11px 13px 9px; }
+#idcard h1 { font-size: 17px; }
+#idcard .sub { font-size: 11px; margin-bottom: 9px; }
+#idcard .note { display: none; }
+.stats dd { font-size: 13px; }
+.ems { left: 266px; width: 228px; }
+.floors { width: 168px; }
+@media (max-width: 900px) {
+  #idcard { width: 214px; }
+  .ems { left: auto; width: 176px; }
+}
+@media (max-width: 620px) {
+  #idcard { width: auto; }
+  .floors { width: 132px; }
 }

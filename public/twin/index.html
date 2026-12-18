@@ -8,12 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="twin.css?v=13">
+<link rel="preload" as="image" href="../media/tower-dusk.webp" fetchpriority="high">
+<link rel="stylesheet" href="twin.css?v=19">
 </head>
 <body>
 
+<div id="photoBackdrop" aria-hidden="true"><div class="photo-pan"><img src="../media/tower-dusk.webp" alt="" fetchpriority="high" decoding="async"><video id="duskVideo" muted loop playsinline preload="none" poster="../media/tower-dusk.webp" data-src="../media/tower-dusk.mp4"></video></div><div class="photo-shade"></div></div>
 <canvas id="scene" aria-label="3D model of the hotel and its energy plant"></canvas>
 
+<div id="vignette" aria-hidden="true"></div>
 <svg id="leaders" aria-hidden="true"></svg>
 <div id="labels" aria-hidden="true"></div>
 <div id="cutLabels" aria-hidden="true"></div>
@@ -29,7 +32,7 @@
     <div><dt>Max demand</dt><dd id="kpiMd">833.9<i>kVA</i></dd></div>
     <div><dt>PV array</dt><dd>145<i>kWp</i></dd></div>
   </dl>
-  <p class="note">3D massing, schematic. The block is drawn at a nominal footprint and is not to the load sheet's floor areas: the sheet gives 518 m² gross per guest floor (376 m² of room area) and a 518 m² roof. The per-floor loads are the load sheet's.</p>
+  <p class="note">Architectural model drawn at a nominal footprint and is not to the load sheet's floor areas: the sheet gives 518 m² gross per guest floor (376 m² of room area) and a 518 m² roof. The per-floor loads are the load sheet's.</p>
 </header>
 
 <section class="hud panel ems" id="ems">
@@ -87,6 +90,6 @@
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js" } }
 </script>
-<script type="module" src="twin.js?v=14"></script>
+<script type="module" src="twin.js?v=20"></script>
 </body>
 </html>

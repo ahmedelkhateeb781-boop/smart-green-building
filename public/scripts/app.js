@@ -54,6 +54,18 @@
   window.SGB_EDIT_ENABLED = EDIT_ENABLED;
   const editOnly = html => (EDIT_ENABLED ? html : '');
 
+  // Executive Overview cover ("masterpiece priority"): the stored/cloud
+  // images.hero is a pale CAD isometric floating in a grey void, so this
+  // slot always displays the rich tower-at-dusk cover instead — whatever
+  // the cloud record holds. The stored image is left untouched, and edit
+  // mode can still replace the slot: an image uploaded during this edit
+  // session (tracked below) is shown for the rest of the session.
+  const EXECUTIVE_COVER_SRC = 'media/tower-dusk.webp';
+  const EXECUTIVE_COVER_ALT = 'The 17-storey Smart Green Building hotel tower at dusk in Cairo, its windows lit against a deep blue evening sky';
+  let sessionHeroUploadSrc = '';      // hero image uploaded this edit session
+  let heroUploadBaselineSrc = null;   // stored hero src before a pending upload
+  let heroUploadChosen = false;       // a file was picked for that upload
+
   const PROJECT_VIDEO = {
     title: 'Concept Walkthrough', ar: 'فيديو عرض المشروع',
     youtubeId: '',
@@ -78,6 +90,31 @@
         ['openAddPlanModal', 'openEditPlanModal', 'deletePlan', 'savePlanFromModal', 'saveCurrentPlanNotes', 'replaceCurrentPlanImage'].forEach(fn => {
           if (typeof this.plans[fn] === 'function') this.plans[fn] = () => {};
         });
+      } else {
+        // Watch hero-slot uploads so syncImageSlots() can tell an image
+        // uploaded in this edit session apart from the stored/cloud one
+        // (which the tower-dusk cover overrides). The upload itself is
+        // unchanged: EditEngine still stores it and re-renders.
+        const uploadImageSlot = this.edit.handleImageSlotUpload.bind(this.edit);
+        this.edit.handleImageSlotUpload = (key) => {
+          if (key === 'hero') {
+            const hero = (this.store.get('images') || {}).hero;
+            heroUploadBaselineSrc = hero && hero.src ? hero.src : '';
+            heroUploadChosen = false;
+            const fileInput = document.getElementById('fImg');
+            if (fileInput) {
+              fileInput.addEventListener('change', () => {
+                if (heroUploadBaselineSrc !== null && fileInput.files && fileInput.files[0]) {
+                  heroUploadChosen = true;
+                }
+              }, { once: true });
+            }
+          } else {
+            heroUploadBaselineSrc = null;
+            heroUploadChosen = false;
+          }
+          uploadImageSlot(key);
+        };
       }
 
       this.currentPage = 'home';
@@ -97,7 +134,24 @@
       this.updateTopDeadlineIndicator();
 
       this.store.subscribe((state, ctx) => {
-        if (ctx.type === 'save') return;
+        if (ctx.type === 'save') {
+          // An edit-mode hero upload lands as a save (EditEngine sets
+          // images.hero, then re-renders). Remember it so the slot shows
+          // the uploaded image for the rest of this session; the stored
+          // value alone never overrides the tower-dusk cover.
+          if (EDIT_ENABLED && heroUploadBaselineSrc !== null) {
+            const hero = ((state && state.images) || {}).hero;
+            if (hero && hero.src && (heroUploadChosen || hero.src !== heroUploadBaselineSrc)) {
+              sessionHeroUploadSrc = hero.src;
+              heroUploadBaselineSrc = null;
+              heroUploadChosen = false;
+            }
+          }
+          return;
+        }
+        // Cloud import / reset: any pending-upload baseline is stale.
+        heroUploadBaselineSrc = null;
+        heroUploadChosen = false;
         // Cloud state can replace plans/tasks after first paint; keep the
         // sidebar badges (plans/schedule counts) in sync with it.
         this.renderSidebar();
@@ -849,6 +903,10 @@
       };
 
       const renderFn = rendererMap[this.currentPage] || rendererMap.home;
+      // Home gets the fullscreen-hero shell (luxury.css); set synchronously
+      // so first paint is already full-bleed. luxury.js owns lux-hero-on.
+      document.body.classList.toggle('lux-home', this.currentPage === 'home');
+      if (this.currentPage !== 'home') document.body.classList.remove('lux-hero-on');
       const hero = this.currentPage === 'home' ? this.heroMarkup() : '';
       container.innerHTML = `
         ${hero}
@@ -861,15 +919,25 @@
       this.postRender();
     }
 
-    // The twin is the landing hero. It lives inside #main, which is the scrolling
-    // container, so it scrolls away with the page instead of pinning the dashboard.
+    // Landing hero: poster backdrop + cinematic video card. No twin iframe
+    // here (it was a ~40s black rectangle); the live twin loads only on its
+    // own page / at /twin/. luxury.js wires pause-offscreen + fullscreen chrome.
     heroMarkup() {
       return `
-        <section id="twinHero" aria-label="3D digital twin">
-          <img class="twin-poster" src="media/hero.webp" alt="" aria-hidden="true" decoding="async">
-          <div class="twin-loading" aria-hidden="true"><span class="twin-spinner"></span>Loading the 3D digital twin…</div>
-          <iframe id="heroTwin" src="twin/index.html?hero=1" title="3D digital twin of the building"
-                  loading="eager" allow="fullscreen" onload="this.closest('#twinHero').classList.add('loaded')"></iframe>
+        <section id="twinHero" aria-label="Smart Green Building — the tower at dusk">
+          <img class="twin-poster" src="media/tower-dusk.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
+          <aside class="lux-twin-card" aria-label="3D digital twin preview">
+            <video autoplay muted loop playsinline preload="metadata" poster="media/tower-dusk.webp" aria-hidden="true" tabindex="-1">
+              <source src="media/tower-dusk.mp4" type="video/mp4">
+            </video>
+            <div class="lux-twin-card-bar">
+              <div class="lux-twin-card-copy">
+                <b>3D digital twin</b>
+                <span>17 storeys · live EMS simulation</span>
+              </div>
+              <a class="lux-twin-card-cta" href="/twin/">Open the 3D twin <span aria-hidden="true">→</span></a>
+            </div>
+          </aside>
           <div class="hero-copy">
             <p class="hero-eyebrow">Graduation project · Digital twin</p>
             <h1>Smart Green Building</h1>
@@ -880,17 +948,7 @@
     }
 
     initHero() {
-      const hero = document.getElementById('twinHero');
-      const frame = document.getElementById('heroTwin');
-      if (!hero || !frame) return;
-      const post = kind => {
-        try { if (frame.contentWindow) frame.contentWindow.postMessage({ sgb: kind }, '*'); } catch (e) {}
-      };
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(rows => {
-          rows.forEach(r => post(r.isIntersecting ? 'resume' : 'pause'));
-        }, { threshold: 0.04 }).observe(hero);
-      }
+      // Hero video + chrome behaviour live in luxury.js (enhanceHero).
     }
 
     contactLinks() {
@@ -969,9 +1027,9 @@
       return `
         ${this.createPageHeader('twin')}
         <div class="card twin-frame" style="padding:0; overflow:hidden; position:relative; height:calc(100vh - 200px); min-height:520px;">
-          <img class="twin-poster" src="media/hero.webp" alt="" aria-hidden="true" decoding="async">
+          <img class="twin-poster" src="media/tower-dusk.webp" alt="" aria-hidden="true" decoding="async">
           <div class="twin-loading" aria-hidden="true"><span class="twin-spinner"></span>Loading the 3D digital twin…</div>
-          <iframe src="twin/index.html?v=4" title="3D Digital Twin" loading="lazy" allow="fullscreen" onload="this.closest('.twin-frame').classList.add('loaded')" style="position:absolute; inset:0; width:100%; height:100%; border:0; display:block;"></iframe>
+          <iframe data-src="twin/index.html?v=4" title="3D Digital Twin" loading="lazy" allow="fullscreen" onload="this.closest('.twin-frame').classList.add('loaded')" style="position:absolute; inset:0; width:100%; height:100%; border:0; display:block;"></iframe>
         </div>
         <div class="small muted noprint" style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
           <a href="twin/index.html?v=4" target="_blank" rel="noopener"><button class="primary">⛶ Open full screen</button></a>
@@ -1141,8 +1199,10 @@
             ${CONTACT_EMAIL ? `<div class="noprint" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">${this.contactLinks()}</div>` : ''}
           </div>
 
-          <div class="imgslot" data-img="hero" onclick="window.SGBEdit.handleImageSlotUpload('hero')">
-            <span class="hint">${EDIT_ENABLED ? 'Building 3D Render — Drop image here or click to upload' : ''}</span>
+          <div class="imgslot exec-cover" data-img="hero" onclick="window.SGBEdit.handleImageSlotUpload('hero')"${EDIT_ENABLED ? ' title="Click to upload a replacement image"' : ''}>
+            <img class="exec-cover-img" src="${EXECUTIVE_COVER_SRC}" alt="${EXECUTIVE_COVER_ALT}" width="1920" height="1080" decoding="async">
+            <span class="exec-cover-chip" aria-hidden="true">The tower at dusk · Cairo <span lang="ar">البرج عند الغروب</span></span>
+            ${editOnly('<span class="img-change-tag">📷 Click to change</span>')}
           </div>
         </div>
 
@@ -2089,12 +2149,27 @@
       document.querySelectorAll('[data-img]').forEach(el => {
         const k = el.dataset.img;
         const im = images[k];
-        if (im && im.src) {
+        if (k === 'hero') {
+          // Masterpiece priority: tower-dusk cover, full-bleed, regardless
+          // of the stored/cloud images.hero (pale CAD model in a grey
+          // void). Only an image uploaded in this edit session replaces
+          // it, and only until reload — the stored value is not deleted.
+          const uploaded = EDIT_ENABLED && sessionHeroUploadSrc ? sessionHeroUploadSrc : '';
+          const dims = uploaded
+            ? (im && im.w && im.h ? ` width="${im.w}" height="${im.h}"` : '')
+            : ' width="1920" height="1080"';
+          const alt = uploaded
+            ? esc((im && im.caption) || 'Uploaded building render')
+            : EXECUTIVE_COVER_ALT;
+          el.classList.add('has', 'exec-cover');
+          el.classList.toggle('exec-cover-uploaded', !!uploaded);
+          el.innerHTML = `<img class="exec-cover-img" src="${esc(uploaded || EXECUTIVE_COVER_SRC)}" alt="${alt}"${dims} decoding="async">`
+            + (uploaded ? '' : '<span class="exec-cover-chip" aria-hidden="true">The tower at dusk · Cairo <span lang="ar">البرج عند الغروب</span></span>')
+            + editOnly('<span class="img-change-tag">📷 Click to change</span>');
+        } else if (im && im.src) {
           el.classList.add('has');
           const dims = im.w && im.h ? ` width="${im.w}" height="${im.h}"` : '';
           el.innerHTML = `<img src="${esc(im.src)}" alt="${esc(im.caption || k)}"${dims} decoding="async">${editOnly('<span class="img-change-tag" style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.7); color:#FFF; font-size:10px; padding:3px 8px; border-radius:4px;">📷 Click to change</span>')}`;
-        } else if (k === 'hero') {
-          el.innerHTML = this.renderHeroHologram();
         }
       });
     }

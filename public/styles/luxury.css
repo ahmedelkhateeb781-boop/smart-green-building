@@ -117,3 +117,533 @@ body.light .card.kpi:hover,body.light .card.tile:hover{
 .lux-gallery-card figcaption b{color:var(--text);font-size:13px}
 .lux-gallery-card figcaption .n{margin-inline-start:auto;font-family:var(--mono,monospace);color:var(--lux-brass);font-size:11.5px}
 @media (prefers-reduced-motion:reduce){.lux-gallery-track{scroll-behavior:auto}}
+
+/* ==========================================================================
+   MASTERPIECE PASS (v3) — direction: Material calm + Reel as interface.
+   Signature: the tower at dusk, filmed — loader, hero film, marquee, footer.
+   Ground #120b06 · ink #f3ead9 · one owned hue: brass #c9a05a.
+   Display: Playfair Display · body: Plus Jakarta Sans / Cairo.
+   One ease family cubic-bezier(.16,1,.3,1); ladder 180/450/700/1100ms.
+   ========================================================================== */
+:root{
+  --lux-ink:#f3ead9; --lux-cream:#e9dcc2; --lux-ground:#120b06;
+  --lux-ease:cubic-bezier(.16,1,.3,1);
+  --lux-serif:"Playfair Display","Cairo",serif;
+}
+::selection{background:var(--lux-brass);color:#171008}
+#main{scroll-padding-top:18px;scrollbar-width:thin;scrollbar-color:var(--lux-brass-soft) transparent}
+#main::-webkit-scrollbar{width:9px}
+#main::-webkit-scrollbar-thumb{background:linear-gradient(var(--lux-brass-soft),transparent);border-radius:99px}
+:focus-visible{outline:2px solid var(--lux-brass);outline-offset:2px}
+
+/* ---- cinematic preloader: honest, skippable, self-clearing without JS ---- */
+html.lux-seen #luxPreloader{display:none}
+#luxPreloader{
+  position:fixed;inset:0;z-index:400;background:var(--lux-ground);color:var(--lux-ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  animation:luxPreOut .7s var(--lux-ease) 1.3s both;cursor:pointer;
+}
+#luxPreloader.done{animation:none;transform:translateY(-100%);visibility:hidden;transition:transform .65s var(--lux-ease),visibility .65s}
+.lux-pre-word{font-family:var(--lux-serif);font-size:clamp(30px,6vw,54px);letter-spacing:.02em;animation:luxPreWord .8s var(--lux-ease) both}
+.lux-pre-word em{color:var(--lux-brass)}
+.lux-pre-ar{font-family:"Cairo",sans-serif;color:var(--lux-cream);opacity:.75;font-size:15px;animation:luxPreWord .8s var(--lux-ease) .12s both}
+.lux-pre-line{width:min(280px,60vw);height:1px;background:rgba(243,234,217,.16);overflow:hidden}
+.lux-pre-line i{display:block;height:100%;width:100%;background:var(--lux-brass);transform-origin:left;animation:luxPreLine 1.15s var(--lux-ease) both}
+.lux-pre-pct{font-family:var(--mono,monospace);font-size:12px;letter-spacing:.3em;color:var(--lux-brass);font-variant-numeric:tabular-nums}
+@keyframes luxPreWord{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes luxPreLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes luxPreOut{to{transform:translateY(-100%);visibility:hidden}}
+
+/* ---- full-viewport cinematic hero: film + monument type + live twin inset ---- */
+#twinHero{
+  height:calc(100svh - 56px);min-height:560px;
+  margin:-26px -36px 0;border-radius:0;border:0;background:var(--lux-ground);
+  box-shadow:none;isolation:isolate;
+}
+#twinHero .twin-poster{object-position:50% 42%}
+#twinHero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
+  linear-gradient(90deg,rgba(18,11,6,.78) 0%,rgba(18,11,6,.42) 42%,rgba(18,11,6,0) 68%),
+  linear-gradient(180deg,rgba(18,11,6,.45) 0%,rgba(18,11,6,0) 26%,rgba(18,11,6,0) 52%,rgba(18,11,6,.92) 100%)}
+#twinHero .hero-copy{
+  z-index:3;background:none;padding:0 48px 40px;justify-content:flex-end;gap:0;height:100%;
+}
+#twinHero .hero-eyebrow{
+  background:none;border:0;padding:0;color:var(--lux-brass);
+  font:700 11px/1 var(--mono,monospace);letter-spacing:.3em;margin-bottom:18px;
+  display:flex;align-items:center;gap:14px;
+}
+#twinHero .hero-eyebrow::before{content:"";width:44px;height:1px;background:var(--lux-brass)}
+#twinHero h1{
+  font-family:var(--lux-serif);font-weight:500;text-transform:uppercase;
+  font-size:clamp(54px,8.2vw,124px);line-height:.92;letter-spacing:.005em;color:var(--lux-ink);
+  text-shadow:0 4px 44px rgba(0,0,0,.6);
+}
+#twinHero h1 .lux-line{display:block;overflow:hidden}
+#twinHero h1 .lux-line>span{display:block;animation:luxLineUp 1s var(--lux-ease) both}
+#twinHero h1 .lux-line:nth-child(2)>span{animation-delay:.1s;font-style:italic;color:var(--lux-brass);text-transform:none}
+#twinHero h1 .lux-line:nth-child(3)>span{animation-delay:.2s}
+@keyframes luxLineUp{from{transform:translateY(110%)}to{transform:none}}
+.lux-hero-ar{font-family:"Cairo",sans-serif;font-size:clamp(16px,2vw,21px);color:var(--lux-cream);margin-top:16px;direction:rtl;text-align:left}
+#twinHero .hero-copy>p:not(.hero-eyebrow):not(.lux-hero-ar){
+  color:rgba(233,220,194,.88);font-size:15.5px;max-width:46ch;margin-top:10px;
+}
+.lux-hero-stats{
+  display:flex;flex-wrap:wrap;gap:0;margin-top:30px;max-width:720px;
+  border-top:1px solid rgba(243,234,217,.22);
+}
+.lux-hero-stats .st{padding:16px 26px 2px 0;margin-inline-end:26px}
+.lux-hero-stats .st b{
+  display:block;font-family:var(--lux-serif);font-weight:500;font-size:clamp(28px,3.4vw,44px);
+  line-height:1;color:#fff;font-variant-numeric:tabular-nums;
+}
+.lux-hero-stats .st b small{font-size:.45em;color:var(--lux-brass);margin-inline-start:3px}
+.lux-hero-stats .st span{display:block;margin-top:7px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,220,194,.72)}
+.lux-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;align-items:center}
+#twinHero .hero-cta{
+  margin-top:0;background:var(--lux-brass);color:#171008;padding:15px 28px;font-size:14.5px;
+  box-shadow:0 14px 34px rgba(201,160,90,.28);will-change:transform;
+}
+#twinHero .hero-cta:hover{background:#dcb878}
+.lux-cta2{
+  display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;
+  border:1px solid rgba(243,234,217,.4);color:var(--lux-ink);text-decoration:none;font-weight:700;font-size:14px;
+  background:rgba(18,11,6,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);will-change:transform;
+}
+.lux-cta2:hover{border-color:var(--lux-brass);color:#fff}
+.lux-scroll-cue{
+  position:absolute;z-index:3;right:40px;bottom:36px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  color:rgba(233,220,194,.8);font-size:10px;letter-spacing:.32em;text-transform:uppercase;writing-mode:vertical-rl;
+}
+.lux-scroll-cue i{width:1px;height:52px;background:linear-gradient(var(--lux-brass),transparent);display:block;animation:luxCue 2.2s var(--lux-ease) infinite;transform-origin:top}
+@keyframes luxCue{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+[dir="rtl"] .lux-scroll-cue{right:auto;left:40px}
+[dir="rtl"] .lux-hero-ar{text-align:right}
+
+/* ---- marquee: the project's own words, one quiet strip ---- */
+.lux-marquee{
+  margin:0 -36px;overflow:hidden;border-block:1px solid var(--line);
+  padding:14px 0;background:var(--lux-ground);color:var(--lux-cream);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+}
+.lux-marquee-track{display:flex;gap:0;width:max-content;animation:luxMarquee 36s linear infinite}
+.lux-marquee:hover .lux-marquee-track{animation-play-state:paused}
+.lux-marquee span{
+  font-family:var(--lux-serif);font-size:19px;letter-spacing:.04em;white-space:nowrap;padding:0 14px;
+}
+.lux-marquee b{color:var(--lux-brass);font-weight:500}
+@keyframes luxMarquee{to{transform:translateX(-50%)}}
+
+/* ---- section headings: oversized index numerals, editorial rhythm ---- */
+.ph{padding-top:8px}
+.ph h1{position:relative}
+.ph[data-lux-num]::before{
+  content:attr(data-lux-num);position:absolute;inset-inline-end:0;top:-34px;
+  font-family:var(--lux-serif);font-style:italic;font-size:clamp(56px,7vw,96px);line-height:1;
+  color:transparent;-webkit-text-stroke:1px var(--lux-brass-soft);opacity:.55;pointer-events:none;
+}
+.card{transition:border-color .45s ease,box-shadow .45s ease}
+.card:hover{border-color:var(--lux-brass-soft)}
+.plan-card img,.concept-video-card img,.imgslot img{transition:transform .8s var(--lux-ease)}
+.plan-card:hover img,.imgslot:hover img{transform:scale(1.045)}
+.lux-reveal{transform:translateY(26px);clip-path:inset(0 0 12% 0)}
+.lux-reveal.lux-in{clip-path:inset(0 0 0 0);transition:opacity .7s ease,transform .85s var(--lux-ease),clip-path .85s var(--lux-ease)}
+
+/* ---- custom cursor ring (native cursor kept; fine pointers only) ---- */
+.lux-cursor{
+  position:fixed;z-index:390;left:0;top:0;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--lux-brass-soft);pointer-events:none;opacity:0;
+  transform:translate(-50%,-50%);transition:width .25s ease,height .25s ease,opacity .3s ease,background .25s ease;
+}
+.lux-cursor.on{opacity:1}
+.lux-cursor.hot{width:56px;height:56px;background:rgba(201,160,90,.08)}
+.lux-cursor::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:var(--lux-brass);transform:translate(-50%,-50%)}
+
+/* ---- footer signature ---- */
+.lux-sign{
+  flex-basis:100%;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  border-top:1px solid var(--line);padding-top:16px;margin-top:6px;
+}
+.lux-sign .word{font-family:var(--lux-serif);font-size:clamp(30px,5vw,58px);line-height:1;color:var(--text)}
+.lux-sign .word em{color:var(--lux-brass)}
+.lux-sign .cred{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.lux-sign .cred b{color:var(--lux-brass)}
+
+@media (max-width:900px){
+  #twinHero{margin:-18px -18px 0}
+  .lux-marquee{margin-inline:-18px}
+}
+@media (max-width:620px){
+  #twinHero{margin:-14px -12px 0;height:calc(100svh - 52px);min-height:520px}
+  .lux-marquee{margin-inline:-12px}
+  #twinHero .hero-copy{padding:0 20px 26px}
+  #twinHero h1{font-size:clamp(46px,15vw,64px)}
+  .lux-hero-stats .st{padding:12px 16px 0 0;margin-inline-end:14px}
+  .lux-scroll-cue{display:none}
+  .ph[data-lux-num]::before{top:-22px;font-size:52px}
+}
+@media (prefers-reduced-motion:reduce){
+  #luxPreloader{display:none}
+  .lux-marquee-track,.lux-scroll-cue i{animation:none}
+  #twinHero h1 .lux-line>span{animation:none}
+  .lux-cursor{display:none}
+  .lux-reveal{clip-path:none}
+}
+@media print{
+  #luxPreloader,.lux-marquee,.lux-cursor,.lux-scroll-cue{display:none !important}
+  #twinHero{height:auto;min-height:0;margin:0}
+}
+
+/* ==========================================================================
+   HOMEPAGE FIX PASS (v4)
+   1. No live twin embed in hero: glass video card instead (markup in app.js).
+   2. True fullscreen hero: on home the sidebar/topbar become fixed overlays
+      and #main reserves their space in padding, so the hero breaks out to
+      the full viewport inside #main (no clipping, no reflow when the chrome
+      fades back in after scrolling past the hero).
+   3. Stronger scrim + brighter ink over the image.
+   4. Executive Overview: warm sheet, tighter rhythm, weightier cards.
+   ========================================================================== */
+
+/* ---- 2. fullscreen shell (home only) ---- */
+body.lux-home #side{
+  position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:80;
+  box-shadow:0 0 64px rgba(0,0,0,.38);
+  transition:transform .65s var(--lux-ease),opacity .45s ease,visibility .65s;
+}
+body.lux-home .top-bar{
+  position:fixed;top:0;inset-inline-start:var(--sidebar-w);inset-inline-end:0;z-index:70;
+  background:rgba(14,18,26,.9);
+  transition:transform .65s var(--lux-ease),opacity .45s ease,visibility .65s;
+}
+body.light.lux-home .top-bar{background:rgba(255,255,255,.95)}
+body.lux-home #main{
+  padding:82px 36px 60px;
+  padding-inline-start:calc(var(--sidebar-w) + 36px);
+  scroll-padding-top:76px;
+  background:
+    radial-gradient(1100px 520px at 78% -120px,rgba(201,160,90,.13),transparent 62%),
+    repeating-linear-gradient(0deg,rgba(201,160,90,.035) 0 1px,transparent 1px 46px),
+    repeating-linear-gradient(90deg,rgba(201,160,90,.035) 0 1px,transparent 1px 46px),
+    linear-gradient(180deg,#17100a 0%,#120b06 340px,#0d0906 100%);
+}
+body.light.lux-home #main{
+  background:
+    radial-gradient(1100px 520px at 78% -120px,rgba(201,160,90,.20),transparent 62%),
+    repeating-linear-gradient(0deg,rgba(122,90,40,.05) 0 1px,transparent 1px 46px),
+    repeating-linear-gradient(90deg,rgba(122,90,40,.05) 0 1px,transparent 1px 46px),
+    linear-gradient(180deg,#f3ead9 0%,#f6f1e6 340px,#efe7d6 100%);
+}
+/* chrome away while the hero is on stage */
+body.lux-hero-on #side{transform:translateX(-112%);opacity:0;visibility:hidden;pointer-events:none}
+[dir="rtl"] body.lux-hero-on #side{transform:translateX(112%)}
+body.lux-hero-on .top-bar{transform:translateY(-112%);opacity:0;visibility:hidden;pointer-events:none}
+/* …unless the visitor opened it from the Menu pill */
+body.lux-hero-on #side.open{transform:none;opacity:1;visibility:visible;pointer-events:auto}
+.lux-menu-pill{
+  position:fixed;top:18px;inset-inline-end:18px;z-index:90;
+  display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;
+  border:1px solid rgba(201,160,90,.55);background:rgba(18,11,6,.55);color:var(--lux-ink);
+  font:700 13px/1 "Plus Jakarta Sans","Cairo",sans-serif;letter-spacing:.06em;cursor:pointer;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 12px 32px rgba(0,0,0,.4);
+  opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;
+  transition:opacity .4s ease,transform .5s var(--lux-ease),visibility .4s,border-color .25s ease,background .25s ease;
+}
+.lux-menu-pill:hover{border-color:var(--lux-brass);background:rgba(18,11,6,.78);color:#fff}
+body.lux-hero-on .lux-menu-pill{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+
+/* ---- 1+2+3. hero: full viewport, video card, readable ink ---- */
+body.lux-home #twinHero{
+  height:max(100vh,620px);height:max(100svh,620px);min-height:0;
+  margin:-82px -36px 0;margin-inline-start:calc(-1 * (var(--sidebar-w) + 36px));
+}
+#twinHero .twin-poster{transform:scale(1.07);will-change:transform}
+#twinHero::after{background:
+  radial-gradient(920px 620px at 18% 88%,rgba(10,6,3,.72) 0%,rgba(10,6,3,0) 62%),
+  linear-gradient(90deg,rgba(14,8,4,.88) 0%,rgba(14,8,4,.58) 40%,rgba(14,8,4,.08) 68%,rgba(14,8,4,.22) 100%),
+  linear-gradient(180deg,rgba(14,8,4,.52) 0%,rgba(14,8,4,0) 24%,rgba(14,8,4,.12) 52%,rgba(10,6,3,.95) 100%)}
+[dir="rtl"] #twinHero::after{background:
+  radial-gradient(920px 620px at 82% 88%,rgba(10,6,3,.72) 0%,rgba(10,6,3,0) 62%),
+  linear-gradient(-90deg,rgba(14,8,4,.88) 0%,rgba(14,8,4,.58) 40%,rgba(14,8,4,.08) 68%,rgba(14,8,4,.22) 100%),
+  linear-gradient(180deg,rgba(14,8,4,.52) 0%,rgba(14,8,4,0) 24%,rgba(14,8,4,.12) 52%,rgba(10,6,3,.95) 100%)}
+/* soft merge into the marquee band below */
+#twinHero::before{
+  content:"";position:absolute;inset-inline:0;bottom:0;height:110px;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(18,11,6,.88));
+}
+#twinHero .hero-copy{
+  left:auto;right:auto;inset-inline-start:0;width:min(900px,100%);
+  padding:0 48px 42px;
+}
+#twinHero .hero-eyebrow{color:#e8c37c;text-shadow:0 1px 10px rgba(0,0,0,.9),0 2px 26px rgba(0,0,0,.75)}
+.lux-hero-ar{
+  color:#fff8e7;font-weight:600;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 18px rgba(0,0,0,.9),0 4px 38px rgba(0,0,0,.7);
+}
+#twinHero .hero-copy>p:not(.hero-eyebrow):not(.lux-hero-ar){
+  color:#fdf6e3;font-weight:500;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 16px rgba(0,0,0,.9);
+}
+.lux-hero-stats{border-top-color:rgba(243,234,217,.38)}
+.lux-hero-stats .st{padding:16px 0 2px;padding-inline-end:26px}
+.lux-hero-stats .st b{text-shadow:0 2px 22px rgba(0,0,0,.85)}
+.lux-hero-stats .st span{
+  color:#f7ead0;font-weight:700;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 14px rgba(0,0,0,.9);
+}
+
+/* glass video card replacing the live twin inset */
+.lux-twin-card{
+  position:absolute;z-index:2;top:88px;inset-inline-end:36px;
+  width:min(400px,34vw);height:min(46svh,430px);min-height:300px;
+  border-radius:20px;overflow:hidden;margin:0;
+  border:1px solid rgba(201,160,90,.5);
+  background:rgba(18,11,6,.5);
+  box-shadow:0 34px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(243,234,217,.22);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.lux-twin-card video{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  object-fit:cover;object-position:50% 38%;
+  transform:scale(1.01);transition:transform 1.1s var(--lux-ease);
+}
+.lux-twin-card:hover video{transform:scale(1.06)}
+.lux-twin-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(14,8,4,.18) 0%,transparent 34%,transparent 52%,rgba(10,6,3,.82) 100%);
+}
+.lux-twin-card-bar{
+  position:absolute;z-index:1;inset-inline:0;bottom:0;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
+  padding:16px 18px;
+}
+.lux-twin-card-copy b{
+  display:block;font-family:var(--lux-serif);font-weight:500;font-size:21px;line-height:1.1;color:#fff8e7;
+  text-shadow:0 2px 16px rgba(0,0,0,.9);
+}
+.lux-twin-card-copy span{
+  display:block;margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f0dfba;
+  text-shadow:0 1px 8px rgba(0,0,0,.95);
+}
+.lux-twin-card-cta{
+  flex:none;display:inline-flex;align-items:center;gap:7px;padding:11px 16px;border-radius:999px;
+  background:var(--lux-brass);color:#171008;font-weight:800;font-size:13px;text-decoration:none;
+  box-shadow:0 12px 28px rgba(0,0,0,.45);transition:background .25s ease,transform .25s ease;
+}
+.lux-twin-card-cta:hover{background:#dcb878;color:#171008;transform:translateY(-1px)}
+.lux-twin-card:focus-within{border-color:var(--lux-brass);box-shadow:0 34px 80px rgba(0,0,0,.6),0 0 0 3px rgba(201,160,90,.35)}
+
+/* marquee joins the full-bleed band */
+body.lux-home .lux-marquee{
+  margin-inline-start:calc(-1 * (var(--sidebar-w) + 36px));margin-inline-end:-36px;
+}
+
+/* ---- 4. Executive Overview sheet ---- */
+#pg-home{
+  margin-top:26px;padding:30px;border-radius:24px;
+  border:1px solid rgba(201,160,90,.22);
+  background:linear-gradient(180deg,rgba(40,29,18,.88),rgba(23,16,10,.94));
+  box-shadow:0 30px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(243,234,217,.07);
+}
+body.light #pg-home{
+  border-color:rgba(122,90,40,.22);
+  background:linear-gradient(180deg,rgba(255,252,244,.96),rgba(246,238,222,.92));
+  box-shadow:0 26px 60px rgba(96,68,20,.14),inset 0 1px 0 #fff;
+}
+#pg-home>*+*{margin-top:16px}
+#pg-home>.grid{margin-bottom:0 !important;gap:14px}
+#pg-home>.hero{margin-bottom:0}
+#pg-home .ph{margin-bottom:2px;padding-bottom:12px}
+#pg-home .ph h1{font-size:26px}
+#pg-home .card{
+  border-radius:18px;
+  background:linear-gradient(160deg,rgba(52,39,24,.82),rgba(30,21,13,.92));
+  border-color:rgba(201,160,90,.20);
+  box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(243,234,217,.06);
+}
+body.light #pg-home .card{
+  background:linear-gradient(160deg,#fffef9,#fbf4e4);
+  border-color:rgba(122,90,40,.20);
+  box-shadow:0 12px 30px rgba(96,68,20,.10),inset 0 1px 0 #fff;
+}
+#pg-home .card:hover{border-color:var(--lux-brass-soft)}
+/* title + model strip: fill the space, no pale void */
+#pg-home .hero{grid-template-columns:1.18fr .82fr;gap:14px;align-items:stretch}
+#pg-home .title-card{display:flex;flex-direction:column;padding:24px}
+#pg-home .title-card h2{font-size:27px}
+#pg-home .title-card .ar{color:var(--text);opacity:.88}
+#pg-home .title-card .count{margin-top:auto;padding-top:18px;flex-wrap:wrap}
+#pg-home .count div{flex:1 1 72px;min-width:0}
+#pg-home .count div{
+  background:rgba(201,160,90,.10);border-color:rgba(201,160,90,.28);
+  box-shadow:inset 0 1px 0 rgba(243,234,217,.08);
+}
+body.light #pg-home .count div{background:rgba(201,160,90,.14)}
+#pg-home .hero .imgslot{position:relative;min-height:252px;border-color:rgba(201,160,90,.30)}
+#pg-home .imgslot img{height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.06)}
+#pg-home .imgslot::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,transparent 55%,rgba(14,8,4,.38));
+  box-shadow:inset 0 0 0 1px rgba(243,234,217,.10),inset 0 -46px 70px rgba(14,8,4,.32);
+}
+#pg-home .hero-building-hologram{min-height:252px !important;filter:saturate(1.12) contrast(1.05)}
+/* KPI row: brass crown, readable labels, no truncated sub-lines */
+#pg-home .card.kpi{padding:20px;box-shadow:inset 0 3px 0 var(--lux-brass-soft),0 14px 34px rgba(0,0,0,.34)}
+body.light #pg-home .card.kpi{box-shadow:inset 0 3px 0 var(--lux-brass-soft),0 12px 30px rgba(96,68,20,.10)}
+#pg-home .kpi .lab{color:var(--text);opacity:.82}
+#pg-home .kpi .val{font-size:30px;margin:8px 0 5px}
+#pg-home .kpi .sub{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45;color:var(--muted)}
+body.light #pg-home .kpi .sub{color:#4c5665}
+/* narrative + scope cards: presence, not near-empty panels */
+#pg-home .grid.g2 .card{padding:24px}
+#pg-home .grid.g2 .card-header{
+  margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--lux-brass-faint);
+}
+#pg-home .grid.g2 .card-header h3{font-size:16.5px}
+#pg-home .grid.g2 .card [data-bind]{font-size:14px !important;line-height:1.78 !important}
+#pg-home .grid.g2 .card .small{color:var(--muted) !important;line-height:1.65}
+body.light #pg-home .grid.g2 .card .small{color:#4c5665 !important}
+#pg-home .grid.g2 .btn.sm{border:1px solid var(--lux-brass-soft);color:var(--lux-brass);font-weight:700}
+#pg-home .grid.g2 .btn.sm:hover{background:var(--lux-brass-faint)}
+/* hub tiles */
+#pg-home .card.tile{padding:20px;gap:8px}
+#pg-home .tile .ic{
+  width:42px;height:42px;display:grid;place-items:center;border-radius:13px;
+  background:var(--lux-brass-faint);border:1px solid var(--lux-brass-soft);color:var(--lux-brass);
+}
+#pg-home .tile b{font-size:14.5px}
+#pg-home .tile small{color:var(--muted);font-size:12.5px}
+body.light #pg-home .tile small{color:#4c5665}
+#pg-home .site-foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--lux-brass-faint)}
+
+/* ---- responsive ---- */
+@media (max-width:1100px){
+  .lux-twin-card{display:none}
+}
+@media (max-width:900px){
+  body.lux-home #main{padding:70px 18px 40px;padding-inline-start:18px}
+  body.lux-home #twinHero{margin:-70px -18px 0;margin-inline-start:-18px}
+  body.lux-home .lux-marquee{margin-inline:-18px}
+  body.lux-home .top-bar{inset-inline-start:0}
+  /* sidebar is an off-canvas overlay on mobile, hero or not */
+  body.lux-home #side{transform:translateX(-112%);opacity:0;visibility:hidden;pointer-events:none}
+  [dir="rtl"] body.lux-home #side{transform:translateX(112%)}
+  body.lux-home #side.open{transform:none;opacity:1;visibility:visible;pointer-events:auto}
+  #pg-home{padding:20px;margin-top:18px;border-radius:20px}
+  #pg-home .hero{grid-template-columns:minmax(0,1fr)}
+  #pg-home .hero .imgslot{min-height:210px}
+}
+@media (max-width:620px){
+  body.lux-home #main{padding:66px 12px 40px;padding-inline-start:12px}
+  body.lux-home #twinHero{
+    margin:-66px -12px 0;margin-inline-start:-12px;
+    height:max(100vh,600px);height:max(100svh,600px);
+  }
+  body.lux-home .lux-marquee{margin-inline:-12px}
+  #twinHero .hero-copy{padding:0 20px 28px}
+  .lux-hero-stats{margin-top:22px}
+  .lux-hero-stats .st{padding:12px 0 0;padding-inline-end:18px;margin-inline-end:6px}
+  .lux-hero-stats .st b{font-size:27px}
+  .lux-hero-actions{margin-top:22px}
+  .lux-menu-pill{top:12px;inset-inline-end:12px;padding:10px 15px}
+  #pg-home{padding:16px}
+  #pg-home .title-card{padding:18px}
+  #pg-home .grid.g2 .card{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.lux-home #side,body.lux-home .top-bar,.lux-menu-pill,.lux-twin-card video{transition:none}
+  #twinHero .twin-poster{transform:none}
+}
+@media print{
+  .lux-menu-pill,.lux-twin-card{display:none !important}
+  body.lux-home #main{padding:0;background:none}
+  body.lux-home #twinHero{margin:0;height:auto}
+  body.lux-home .lux-marquee{margin-inline:0}
+  #pg-home{margin-top:0;padding:0;border:0;background:none;box-shadow:none}
+}
+
+/* v5 homepage notes: stat never wraps, executive model image punch */
+.lux-hero-stats .st{flex:0 0 auto}
+.lux-hero-stats .st b{white-space:nowrap}
+#pg-home .kpi .val{white-space:nowrap}
+#pg-home .imgslot img{filter:saturate(1.14) contrast(1.08)}
+
+/* ---------- v6: five hero stats on one row; executive image richness ---------- */
+.lux-hero-stats{flex-wrap:nowrap;max-width:840px;width:100%}
+.lux-hero-stats .st{flex:1 1 0;min-width:0;padding-inline-end:14px;margin-inline-end:0}
+.lux-hero-stats .st b{font-size:clamp(24px,2.6vw,36px)}
+.lux-hero-stats .st span{font-size:9.5px;letter-spacing:.14em;white-space:nowrap}
+#pg-home .imgslot img{object-position:center 42%;filter:saturate(1.28) contrast(1.14) brightness(.97)}
+#pg-home .imgslot::after{background:linear-gradient(180deg,rgba(14,8,4,.10),transparent 42%,rgba(14,8,4,.52))}
+@media (max-width:620px){
+  .lux-hero-stats{flex-wrap:wrap;row-gap:14px}
+  .lux-hero-stats .st{flex:1 1 30%}
+  .lux-hero-stats .st b{font-size:26px}
+}
+
+/* ---------- v7: Executive Overview cover (tower at dusk, full-bleed) ----------
+   app.js forces media/tower-dusk.webp into the hero slot, overriding the
+   pale stored/cloud CAD image. The photo is already rich, so the v5/v6
+   saturate/contrast rescue is dialled back for this slot; depth comes
+   from the gradient + brass hairline instead. Logical insets keep the
+   chip/tag correct in RTL; the dark-glass chip reads on the photo in
+   both light and dark themes. */
+#pg-home .hero .imgslot.exec-cover{
+  position:relative;overflow:hidden;isolation:isolate;
+  min-height:252px;border-radius:18px;
+  border:1px solid rgba(201,160,90,.34);
+  /* Same cover as a background: no grey void while/if the <img> loads. */
+  background:#101827 url("../media/tower-dusk.webp") center 42%/cover no-repeat;
+  box-shadow:0 18px 44px rgba(0,0,0,.38),inset 0 0 0 1px rgba(243,234,217,.08);
+}
+body.light #pg-home .hero .imgslot.exec-cover{
+  border-color:rgba(122,90,40,.34);
+  box-shadow:0 16px 38px rgba(96,68,20,.20),inset 0 0 0 1px rgba(255,255,255,.35);
+}
+#pg-home .imgslot.exec-cover .exec-cover-img{
+  position:absolute;inset:0;display:block;
+  width:100%;height:100%;max-width:none;
+  object-fit:cover;object-position:center 42%;
+  filter:saturate(1.08) contrast(1.05);
+}
+#pg-home .imgslot.exec-cover::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:
+    linear-gradient(180deg,rgba(10,16,28,.20),transparent 36%,transparent 58%,rgba(8,10,18,.64)),
+    radial-gradient(120% 90% at 50% 18%,transparent 55%,rgba(14,8,4,.30));
+  box-shadow:inset 0 0 0 1px rgba(243,234,217,.10),inset 0 -52px 72px rgba(8,10,18,.38);
+}
+#pg-home .exec-cover-chip{
+  position:absolute;z-index:2;inset-inline-start:14px;bottom:14px;
+  max-width:calc(100% - 28px);padding:7px 13px;border-radius:999px;
+  background:rgba(10,14,24,.58);border:1px solid rgba(201,160,90,.45);
+  color:#f3ead9;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  pointer-events:none;
+}
+#pg-home .exec-cover-chip [lang="ar"]{letter-spacing:0;font-weight:600;opacity:.88}
+/* Edit-mode affordance sits opposite the chip so they never collide. */
+#pg-home .imgslot.exec-cover .img-change-tag{
+  position:absolute;z-index:2;top:12px;inset-inline-end:12px;
+  padding:4px 10px;border-radius:999px;
+  background:rgba(10,14,24,.66);border:1px solid rgba(243,234,217,.28);
+  color:#fff;font-size:11px;font-weight:600;pointer-events:none;
+}
+@media (max-width:900px){
+  #pg-home .hero .imgslot.exec-cover{min-height:220px}
+}
+@media (max-width:620px){
+  #pg-home .hero .imgslot.exec-cover{min-height:196px;border-radius:16px}
+  #pg-home .exec-cover-chip{inset-inline-start:10px;bottom:10px;font-size:10.5px;padding:6px 11px}
+}
+@media print{
+  #pg-home .hero .imgslot.exec-cover{
+    min-height:210px;box-shadow:none;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  #pg-home .exec-cover-chip,
+  #pg-home .imgslot.exec-cover .img-change-tag{display:none !important}
+  #pg-home .imgslot.exec-cover::after{box-shadow:none}
+}
