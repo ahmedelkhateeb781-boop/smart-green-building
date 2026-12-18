@@ -1,0 +1,119 @@
+/* Smart Green Building — luxury layer (prototype)
+   Two warm colors only: deep charcoal-brown + warm brass.
+   Engineering sections keep their existing palette/readability;
+   this file only adds accents, tilt affordances and reveal motion. */
+:root{
+  --lux-brass:#c9a05a;
+  --lux-brass-soft:rgba(201,160,90,.45);
+  --lux-brass-faint:rgba(201,160,90,.14);
+  --lux-brown:#171008;
+}
+body.light{
+  --lux-brass:#96690f;
+  --lux-brass-soft:rgba(150,105,15,.5);
+  --lux-brass-faint:rgba(150,105,15,.10);
+}
+
+/* warm hairlines on headers / hero */
+.ph{position:relative}
+.ph::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:72px;height:2px;
+  background:linear-gradient(90deg,var(--lux-brass),transparent);
+}
+[dir="rtl"] .ph::after{left:auto;right:0;background:linear-gradient(-90deg,var(--lux-brass),transparent)}
+.hero .title-card{border-top:2px solid var(--lux-brass-soft)}
+.hero-eyebrow{color:var(--lux-brass) !important;letter-spacing:.18em}
+.hero-cta{border-color:var(--lux-brass-soft) !important}
+.hero-cta:hover{background:var(--lux-brass-faint) !important}
+
+/* journey entry in the sidebar: brass instead of green */
+#navJourney{border-color:var(--lux-brass-soft) !important;background:var(--lux-brass-faint) !important}
+#navJourney span{color:var(--lux-brass) !important}
+#navJourney span span{color:inherit !important}
+
+/* tilt cards (transform is set inline by luxury.js on fine pointers) */
+.card.kpi,.card.tile{transform-style:preserve-3d;will-change:transform}
+.card.kpi:hover,.card.tile:hover{
+  border-color:var(--lux-brass-soft);
+  box-shadow:0 18px 38px rgba(0,0,0,.45),0 0 0 1px var(--lux-brass-faint),0 10px 30px rgba(201,160,90,.10);
+}
+body.light .card.kpi:hover,body.light .card.tile:hover{
+  box-shadow:0 14px 30px rgba(80,55,10,.14),0 0 0 1px var(--lux-brass-faint);
+}
+.card.kpi .go{color:var(--lux-brass)}
+
+/* reveal on scroll (class added by JS only, so no-JS stays visible) */
+.lux-reveal{opacity:0;transform:translateY(14px)}
+.lux-reveal.lux-in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+@media (prefers-reduced-motion:reduce){
+  .lux-reveal{opacity:1;transform:none}
+  .lux-reveal.lux-in{transition:none}
+}
+@media print{.lux-reveal{opacity:1 !important;transform:none !important}}
+
+/* ---- SVG floor-plan outline that draws itself (plans page) ---- */
+.lux-plan-draw{
+  margin:0 0 var(--gap);padding:18px 20px;border:1px solid var(--line);
+  border-radius:var(--r);background:linear-gradient(135deg,var(--lux-brass-faint),transparent 55%),var(--card);
+  display:flex;gap:20px;align-items:center;flex-wrap:wrap;
+}
+.lux-plan-draw .lux-plan-copy{flex:1 1 240px;min-width:220px}
+.lux-plan-draw h3{margin:0 0 6px;font-size:15px}
+.lux-plan-draw p{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.lux-plan-draw .lux-plan-eyebrow{
+  font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lux-brass);
+  font-weight:700;margin:0 0 8px;
+}
+.lux-plan-svg{flex:1 1 320px;max-width:560px;width:100%;height:auto;display:block}
+.lux-plan-svg .draw{
+  fill:none;stroke:var(--lux-brass);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:100;stroke-dashoffset:100;
+}
+.lux-plan-svg .draw.thin{stroke-width:.9;opacity:.75}
+.lux-plan-svg .draw.faint{stroke-width:.7;opacity:.45}
+.lux-plan-svg .fill-room{fill:var(--lux-brass-faint);stroke:none;opacity:0}
+.lux-plan-svg text{fill:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-family:inherit;opacity:0}
+.lux-plan-draw.drawn .draw{transition:stroke-dashoffset 2.4s cubic-bezier(.4,0,.2,1);stroke-dashoffset:0}
+.lux-plan-draw.drawn .draw.d1{transition-delay:.15s}
+.lux-plan-draw.drawn .draw.d2{transition-delay:.45s}
+.lux-plan-draw.drawn .draw.d3{transition-delay:.8s}
+.lux-plan-draw.drawn .draw.d4{transition-delay:1.15s}
+.lux-plan-draw.drawn .fill-room{transition:opacity 1s ease 1.5s;opacity:1}
+.lux-plan-draw.drawn text{transition:opacity .8s ease 1.7s;opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .lux-plan-svg .draw{stroke-dashoffset:0}
+  .lux-plan-svg .fill-room,.lux-plan-svg text{opacity:1}
+  .lux-plan-draw.drawn .draw,.lux-plan-draw.drawn .fill-room,.lux-plan-draw.drawn text{transition:none}
+}
+
+/* ---- editorial gallery: peeking rounded cards + counter (plans page) ---- */
+.lux-gallery{margin:0 0 var(--gap)}
+.lux-gallery-head{display:flex;align-items:baseline;gap:16px;margin:0 2px 12px}
+.lux-gallery-head h3{margin:0;font-size:15px}
+.lux-gallery-head .lux-gallery-eyebrow{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lux-brass);font-weight:700;margin:0}
+.lux-gallery-count{margin-inline-start:auto;font-family:var(--mono,monospace);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lux-gallery-count b{color:var(--lux-brass);font-size:15px}
+.lux-gallery-nav{display:flex;gap:6px}
+.lux-gallery-nav button{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--text);cursor:pointer;font-size:15px;line-height:1;
+}
+.lux-gallery-nav button:hover{border-color:var(--lux-brass-soft);color:var(--lux-brass)}
+.lux-gallery-track{
+  display:flex;gap:16px;overflow-x:auto;padding:4px 8% 14px;
+  scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.lux-gallery-track::-webkit-scrollbar{display:none}
+.lux-gallery-track:focus-visible{outline:2px solid var(--lux-brass-soft);outline-offset:2px;border-radius:12px}
+.lux-gallery-card{
+  flex:0 0 min(76%,560px);scroll-snap-align:center;margin:0;
+  border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card);
+  box-shadow:0 16px 36px rgba(0,0,0,.32);
+}
+.lux-gallery-card img{width:100%;height:min(52vh,420px);object-fit:contain;display:block;background:#fff}
+.lux-gallery-card figcaption{
+  display:flex;gap:10px;align-items:baseline;padding:12px 16px;font-size:12.5px;color:var(--muted);
+}
+.lux-gallery-card figcaption b{color:var(--text);font-size:13px}
+.lux-gallery-card figcaption .n{margin-inline-start:auto;font-family:var(--mono,monospace);color:var(--lux-brass);font-size:11.5px}
+@media (prefers-reduced-motion:reduce){.lux-gallery-track{scroll-behavior:auto}}
