@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explore in 3D · Smart Green Building</title>
+<meta name="description" content="Descend through the clouds, spin the 17-storey Smart Green Building tower, pick a floor and lift the building open room by room.">
+<link rel="icon" href="../media/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="../media/tower-dusk.webp" fetchpriority="high">
+<link rel="stylesheet" href="explore.css">
+<script type="importmap">
+{ "imports": { "three": "../twin/vendor/three.module.js" } }
+</script>
+</head>
+<body class="intro">
+
+<canvas id="scene" aria-label="Interactive 3D model of the Smart Green Building tower"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+<div id="bigTitle" aria-hidden="true"><span>SMART GREEN</span><span>BUILDING</span><em data-i18n="bigTitleSub">17-storey luxury hotel · Cairo</em></div>
+<div id="annotations" aria-hidden="true"></div>
+
+<!-- Loading overlay -->
+<div id="loader" role="status">
+  <img src="../media/tower-dusk.webp" alt="">
+  <div class="loader-shade"></div>
+  <div class="loader-inner">
+    <p class="eyebrow" data-i18n="loaderEyebrow">Smart Green Building · Cairo</p>
+    <h1 class="loader-title" data-i18n="loaderTitle">Explore in 3D</h1>
+    <div class="loader-bar"><span></span></div>
+    <p class="loader-hint" data-i18n="loaderHint">Descending through the clouds…</p>
+  </div>
+</div>
+
+<!-- WebGL fallback -->
+<div id="fallback" hidden>
+  <img src="../media/tower-dusk.webp" alt="Smart Green Building tower at dusk">
+  <div class="fallback-inner">
+    <h2 data-i18n="fallbackTitle">3D is not available on this device</h2>
+    <p data-i18n="fallbackBody">Your browser could not start WebGL, so here is the tower floor by floor instead.</p>
+    <div id="fallbackList"></div>
+    <a class="btn brass" href="../" data-i18n="back">← Back to project</a>
+  </div>
+</div>
+
+<!-- Header -->
+<header id="hudHeader">
+  <p class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">17 storeys · 117 rooms · Cairo</span></p>
+  <h1 data-i18n="title">Explore in 3D</h1>
+  <p class="sub" data-i18n="sub">Drag to spin the tower. Tap a floor, then lift the building open.</p>
+  <dl class="kpis">
+    <div><dt data-i18n="kpiDemand">Max demand</dt><dd>833.9<i>kVA</i></dd></div>
+    <div><dt data-i18n="kpiTrafo">Transformers</dt><dd>2×800<i>kVA</i></dd></div>
+    <div><dt data-i18n="kpiPv">Rooftop PV</dt><dd>145<i>kWp</i></dd></div>
+  </dl>
+</header>
+
+<!-- Top-right controls -->
+<div id="topControls">
+  <button id="langToggle" class="pill" type="button" aria-label="Switch language / تبديل اللغة">العربية</button>
+  <a id="backLink" class="pill" href="../" data-i18n="back">← Back to project</a>
+</div>
+
+<button id="skipIntro" class="pill brass-pill" type="button" hidden data-i18n="skip">Skip descent ↓</button>
+
+<!-- Quick-jump chips -->
+<nav id="chips" aria-label="Quick jumps"></nav>
+
+<!-- Floor rail -->
+<aside id="rail" aria-label="Floors">
+  <div class="rail-head"><span data-i18n="floors">Floors</span><b>20</b></div>
+  <div id="railList"></div>
+</aside>
+
+<!-- Data card -->
+<section id="card" hidden aria-live="polite">
+  <button id="cardClose" type="button" aria-label="Close">×</button>
+  <div id="cardMedia" hidden>
+    <video id="cardVideo" muted loop playsinline preload="none" poster="../media/tower-dusk.webp"></video>
+  </div>
+  <div class="card-body">
+    <p class="eyebrow" id="cardCode">L-10</p>
+    <h2 id="cardName">Typical Guest Floor</h2>
+    <p id="cardBadge" class="badge" hidden></p>
+    <dl id="cardStats" class="card-stats"></dl>
+    <p id="cardNotes" class="card-notes"></p>
+    <div id="stepper" hidden>
+      <button id="roomPrev" class="btn ghost" type="button" data-i18n="prevRoom">‹ Prev</button>
+      <span id="roomLabel">Room 1 / 9</span>
+      <button id="roomNext" class="btn ghost" type="button" data-i18n="nextRoom">Next ›</button>
+    </div>
+    <button id="openFloorBtn" class="btn brass wide" type="button" data-i18n="openFloor">Open this floor ↑</button>
+  </div>
+</section>
+
+<div id="solar" aria-label="Time of day">
+  <span id="solarLabel">☀ 18:30</span>
+  <input id="solarRange" type="range" min="6" max="21" step="0.25" value="18.5" aria-label="Solar time slider">
+  <span id="solarNote">145 kWp PV · dusk</span>
+</div>
+<p id="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Click a floor</p>
+
+<script>
+/* If the module (or WebGL) never comes up, show a usable floor list. */
+window.__exploreReady = false;
+setTimeout(function () {
+  if (window.__exploreReady) return;
+  var fb = document.getElementById('fallback');
+  var loader = document.getElementById('loader');
+  if (loader) loader.classList.add('gone');
+  if (!fb || !fb.hidden) return;
+  fb.hidden = false;
+  import('../twin/twin-data.js').then(function (m) {
+    var list = document.getElementById('fallbackList');
+    list.innerHTML = m.FLOORS.slice().reverse().map(function (f) {
+      return '<div class="fb-row"><b>' + f.code + '</b><span>' + f.name + '</span><i>' + f.connectedKW + ' kW</i></div>';
+    }).join('');
+  }).catch(function () { /* poster + message still shown */ });
+}, 9000);
+</script>
+<script type="module" src="explore.js"></script>
+</body>
+</html>
