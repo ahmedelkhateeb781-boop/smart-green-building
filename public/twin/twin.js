@@ -48,18 +48,6 @@ const sharedUniforms = { uTime: { value: 0 }, uWind: { value: reduceMotion ? 0 :
       syncDuskVideo();
     }, { threshold: 0.05 }).observe(backdrop);
   }
-  if (reduceMotion || !window.matchMedia('(pointer: fine)').matches) return;
-  let raf = 0;
-  window.addEventListener('pointermove', e => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const x = (e.clientX / window.innerWidth - 0.5) * -14;
-      const y = (e.clientY / window.innerHeight - 0.5) * -9;
-      backdrop.style.setProperty('--px', x.toFixed(1) + 'px');
-      backdrop.style.setProperty('--py', y.toFixed(1) + 'px');
-    });
-  }, { passive: true });
 })();
 
 /* ------------------------------------------------------------------ helpers */

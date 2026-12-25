@@ -84,7 +84,7 @@ a{color:inherit}
 #chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:10px 16px;border-radius:999px;background:var(--panel);
   border:1px solid var(--line);backdrop-filter:blur(12px);font-size:13px;font-weight:700;
-  white-space:nowrap;transition:all .2s}
+  white-space:nowrap;transition:border-color .2s,background .2s,color .2s}
 .chip:hover{border-color:var(--brass);color:var(--brass-2)}
 .chip.active{background:linear-gradient(135deg,var(--brass-2),var(--brass));color:#221a0c;border-color:transparent}
 
@@ -99,7 +99,7 @@ a{color:inherit}
 .rail-group{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
   color:var(--muted);padding:10px 6px 4px}
 .rail-item{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:7px 8px;
-  border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted);transition:all .15s}
+  border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
 .rail-item b{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink);min-width:38px}
 .rail-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rail-item:hover{background:rgba(201,164,92,.12);color:var(--ink)}
@@ -264,3 +264,36 @@ body.intro #card,body.intro #topControls{display:none!important}
 .card-body{max-height:46vh}
 @media(max-width:1180px){[dir="rtl"] #chips{left:236px;right:24px}}
 @media(max-width:820px){[dir="rtl"] #chips{left:0;right:0}.card-body{max-height:44vh}}
+
+/* ---- v8.4 polish ---- */
+html,body{height:100dvh}
+[dir="rtl"] .kpis dt,[dir="rtl"] .rail-head,[dir="rtl"] .rail-group,[dir="rtl"] .card-stats dt,[dir="rtl"] .anno .tag{letter-spacing:0;text-transform:none}
+.chip,.pill,.rail-item{min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--brass-2);outline-offset:2px}
+#cardClose{width:44px;height:44px}
+@media(max-width:820px){
+ #chips{bottom:calc(12px + env(safe-area-inset-bottom))}
+ #rail{bottom:calc(68px + env(safe-area-inset-bottom))}
+ #card{padding-bottom:env(safe-area-inset-bottom);max-height:72dvh}
+ .card-body{max-height:38dvh}
+ #hudHeader{max-width:62vw;padding:12px 14px}
+ .kpis{gap:10px}.kpis dd{font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #hudHeader{top:8px;padding:8px 12px}#hudHeader h1{font-size:22px}.kpis{display:none}
+ #solar{top:8px;inset-inline-start:auto;inset-inline-end:150px}
+ #card{max-height:92dvh}.card-body{max-height:52dvh}#cardMedia{display:none}
+ #rail{bottom:60px}#chips{bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* v8.4: RTL-safe numbers + CCTV layer */
+bdi.num{unicode-bidi:isolate;direction:ltr}
+#cctvToggle.active{background:#8f2d24;color:#ffe9e4;border-color:#ff8a7a}
+#cctvLegend{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:30;margin:0;padding:7px 14px;border-radius:999px;background:rgba(24,14,12,.78);color:#ffd9d2;border:1px solid rgba(255,122,102,.45);font-size:12px;max-width:min(92vw,640px);text-align:center;backdrop-filter:blur(8px)}
+[dir="rtl"] #cctvLegend{font-family:Cairo,sans-serif}
+
+/* v8.4 simplify: one HUD layer at a time on small screens — header KPIs
+   repeat the card/chips, hint repeats the sub; keep tower visible. */
+@media(max-width:820px){#hudHeader .kpis{display:none}#hudHeader{max-width:58vw}}
+.pill:active,.chip:active{transform:scale(.97)}

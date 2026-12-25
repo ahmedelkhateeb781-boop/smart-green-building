@@ -6,8 +6,29 @@ import { OrbitControls } from '../twin/vendor/OrbitControls.js';
 import { FLOORS, KPIS } from '../twin/twin-data.js';
 
 const $ = (s) => document.querySelector(s);
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isMobile = matchMedia('(max-width: 820px)').matches;
+let reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',(e)=>{reducedMotion=e.matches; if(reducedMotion&&controls)controls.autoRotate=false;});
+let isMobile = matchMedia('(max-width: 820px)').matches;
+matchMedia('(max-width: 820px)').addEventListener?.('change',(e)=>{isMobile=e.matches;});
+const seeded=(seed)=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+
+/* Frozen engineering facts — single source for every figure shown in Explore.
+   Values unchanged from project data; CCTV distribution sums to 213. */
+const FACTS = Object.freeze({
+  storeys: 17, rooms: 117, maxDemandKVA: 833.9,
+  transformers: Object.freeze({ count: 2, kVA: 800 }),
+  pvKWp: 145, electrolyzerKW: 50, fuelCellKW: 30, h2TankKg: 20, perRoomKW: 4.2,
+  cctv: Object.freeze({
+    total: 213, racks: 18, nvrs: 8, storageTB: 192,
+    byFloor: Object.freeze({ B: 34, F1: 34, F2: 27, F3: 18, F4: 10,
+      F5: 6, F6: 6, F7: 6, F8: 6, F9: 6, F10: 6, F11: 6, F12: 6, F13: 6,
+      F14: 6, F15: 6, F16: 6, F17: 6, R: 8, elevator: 4 }),
+  }),
+});
+console.assert(Object.values(FACTS.cctv.byFloor).reduce((a,b)=>a+b,0) === FACTS.cctv.total, 'CCTV distribution must sum to 213');
+/* RTL-safe numbers: <bdi> in HTML, unicode isolates in plain text */
+const bdi = (v) => `<bdi class="num">${v}</bdi>`;
+const iso = (v) => `\u2066${v}\u2069`;
 
 /* ---------------- i18n (UI chrome only; floor data stays EN) ---------------- */
 const STR = {
@@ -26,14 +47,15 @@ const STR = {
     connected: 'Connected load', demand: 'Demand factor', lighting: 'Lighting pts',
     sockets: 'Socket pts', designer: 'Designer', view: 'View', boards: 'Distribution boards',
     topFloorBadge: '★ Top guest floor — the crown of the tower',
-    room: 'Room', zone: 'Zone', of: '/', perRoom: '~4.2 kW / room',
+    room: 'Room', zone: 'Zone', of: '/', perRoom: `~${FACTS.perRoomKW} kW / room`,
     groups: { podium: 'Podium', plant: 'Plant', guest: 'Guest floors', roof: 'Roof' },
     chips: { lobby: 'Lobby', pool: 'Pool deck', typical: 'Guest floor', top: 'Top floor F17', roof: 'Roof PV', h2: 'Hydrogen plant', assemble: '⟲ Gravity assembly', film: '▶ Cloud descent film', reset: '⌂ Reset view' },
-    anno: { h2: 'Green hydrogen plant', pv: '145 kWp PV roof', pool: 'Pool deck · F3' },
+    anno: { h2: 'Green hydrogen plant', pv: `${FACTS.pvKWp} kWp PV roof · schematic layout`, pool: 'Pool deck · F3' },
+    cctvBtn: `CCTV ${FACTS.cctv.total}`, cctvLegend: `${FACTS.cctv.total} cameras · ${FACTS.cctv.racks} racks · ${FACTS.cctv.nvrs} NVRs · ${FACTS.cctv.storageTB} TB — points schematic, counts per floor as designed`,
     h2Name: 'Green Hydrogen Plant', h2Code: 'H₂ · beside the podium',
     h2Notes: 'Surplus rooftop PV drives the electrolyzer; stored hydrogen feeds the fuel cell back into the hotel through the IoT energy management system.',
     electrolyzer: 'Electrolyzer', fuelCell: 'Fuel cell', tank: 'H₂ storage', pvArray: 'PV array',
-    langBtn: 'العربية',
+    langBtn: 'العربية', spinPause:'❚❚ Pause spin', spinPlay:'▶ Spin', solarPeak:`${FACTS.pvKWp} kWp PV · peak sun`, solarGen:`${FACTS.pvKWp} kWp PV · generating`, solarDusk:`${FACTS.pvKWp} kWp PV · dusk, H₂ charging`, solarNight:`${FACTS.fuelCellKW} kW fuel cell · night supply`, hintTouch:'Drag to spin · Pinch to zoom · Tap a floor',
   },
   ar: {
     loaderEyebrow: 'المبنى الأخضر الذكي · القاهرة', loaderTitle: 'استكشف ثلاثي الأبعاد',
@@ -50,17 +72,18 @@ const STR = {
     connected: 'الحمل المتصل', demand: 'معامل الطلب', lighting: 'نقاط الإضاءة',
     sockets: 'نقاط البرايز', designer: 'المصمم', view: 'الإطلالة', boards: 'لوحات التوزيع',
     topFloorBadge: '★ أعلى دور غرف — تاج البرج',
-    room: 'غرفة', zone: 'منطقة', of: '/', perRoom: '~4.2 kW / غرفة',
+    room: 'غرفة', zone: 'منطقة', of: '/', perRoom: `~${FACTS.perRoomKW} kW / غرفة`,
     groups: { podium: 'البوديوم', plant: 'غرف المعدات', guest: 'أدوار الغرف', roof: 'السطح' },
     chips: { lobby: 'اللوبي', pool: 'حمام السباحة', typical: 'دور غرف', top: 'أعلى دور F17', roof: 'خلايا السطح', h2: 'محطة الهيدروجين', assemble: '⟲ تجميع بالجاذبية', film: '▶ فيلم النزول من السحاب', reset: '⌂ إعادة العرض' },
-    anno: { h2: 'محطة الهيدروجين الأخضر', pv: 'سطح خلايا 145 kWp', pool: 'حمام السباحة · F3' },
+    anno: { h2: 'محطة الهيدروجين الأخضر', pv: `سطح خلايا ${FACTS.pvKWp} kWp · توزيع تخطيطي`, pool: 'حمام السباحة · F3' },
+    cctvBtn: `كاميرات ${FACTS.cctv.total}`, cctvLegend: `${FACTS.cctv.total} كاميرا · ${FACTS.cctv.racks} راك · ${FACTS.cctv.nvrs} مسجلات · ${FACTS.cctv.storageTB} TB — النقط تخطيطية والعدد لكل دور كما هو مصمم`,
     h2Name: 'محطة الهيدروجين الأخضر', h2Code: 'H₂ · جنب البوديوم',
     h2Notes: 'فائض خلايا السطح بيشغّل المحلّل الكهربائي، والهيدروجين المتخزن بيرجع كهربا للفندق عن طريق خلية الوقود ونظام إدارة الطاقة.',
     electrolyzer: 'المحلّل الكهربائي', fuelCell: 'خلية الوقود', tank: 'تخزين الهيدروجين', pvArray: 'مصفوفة الخلايا',
-    langBtn: 'English',
+    langBtn: 'English', spinPause:'❚❚ وقف اللف', spinPlay:'▶ لف', solarPeak:`خلايا ${FACTS.pvKWp} kWp · ذروة الشمس`, solarGen:`خلايا ${FACTS.pvKWp} kWp · بتولّد`, solarDusk:`خلايا ${FACTS.pvKWp} kWp · غروب وشحن هيدروجين`, solarNight:`خلية وقود ${FACTS.fuelCellKW} kW · إمداد ليلي`, hintTouch:'اسحب للف · قرّب بصابعين · دوس على دور',
   },
 };
-let lang = 'en';
+let lang = (()=>{try{return localStorage.getItem('sgb_lang')==='ar'?'ar':'en';}catch{return 'en';}})();
 const t = () => STR[lang];
 
 function applyLang() {
@@ -74,9 +97,13 @@ function applyLang() {
   buildRail(); buildChips(); buildAnnotations();
   if (state.selected) renderCard(state.selected);
   if (state.h2Selected) renderH2Card();
-  updateOpenBtn(); updateStepper();
+  updateOpenBtn(); updateStepper(); updateSpinBtn(); updateCctvBtn();
+  const sn=$('#solarNote'); if(sn&&window.__solarState) applySolar(window.__solarState.hour);
+  const hint=$('#hint'); if(hint&&matchMedia('(pointer: coarse)').matches)hint.textContent=t().hintTouch;
 }
-$('#langToggle').addEventListener('click', () => { lang = lang === 'en' ? 'ar' : 'en'; applyLang(); });
+$('#langToggle').addEventListener('click', () => { lang = lang === 'en' ? 'ar' : 'en'; try{localStorage.setItem('sgb_lang',lang);}catch{} applyLang(); });
+$('#spinToggle')?.addEventListener('click',()=>{ if(!controls||reducedMotion)return; controls.autoRotate=!controls.autoRotate; state.interacted=!controls.autoRotate; updateSpinBtn(); });
+function updateSpinBtn(){const b=$('#spinToggle'); if(b){b.textContent=controls?.autoRotate?t().spinPause:t().spinPlay; b.setAttribute('aria-pressed',String(!!controls?.autoRotate));}}
 
 /* ---------------- state ---------------- */
 const state = {
@@ -87,6 +114,7 @@ const state = {
   roomIndex: -1,
   introDone: reducedMotion,
   interacted: false,
+  cctv: false,
 };
 const byId = Object.fromEntries(FLOORS.map((f) => [f.id, f]));
 const CLIPS = { G: 'lobby', F3: 'pool', R: 'roof-plant' };
@@ -122,7 +150,7 @@ function buildRail() {
     b.type = 'button';
     b.className = 'rail-item' + (state.selected?.id === f.id ? ' active' : '');
     b.dataset.floor = f.id;
-    b.innerHTML = `<b>${f.id}</b><span>${shortName(f)}</span>`;
+    b.innerHTML = `<b>${bdi(f.id)}</b><span>${shortName(f)}</span>`;
     b.title = `${f.code} — ${f.name}`;
     b.addEventListener('click', () => selectFloor(f, { fly: true }));
     rail.appendChild(b);
@@ -162,7 +190,7 @@ function resetModelState() {
   if (labelSprite) { scene?.remove(labelSprite); labelSprite = null; }
   if (interior) { scene?.remove(interior); interior = null; }
   if (interiorLight) { scene?.remove(interiorLight); interiorLight = null; }
-  clearBand();
+  clearBand(); clearGhostOutlines();
   Object.values(floorGroups).forEach((g) => {
     restoreObject(g);
     (g.userData.extras || []).forEach(restoreObject);
@@ -170,6 +198,7 @@ function resetModelState() {
   if (decorGroup) restoreObject(decorGroup);
   if (h2Group) restoreObject(h2Group);
   if (landscapeGroup) { landscapeGroup.visible = true; setGroupFade(landscapeGroup, 1); }
+  syncCctvVisibility(); markShadowDirty();
 }
 function assembleTower() {
   if (assembling || !camera) return;
@@ -228,7 +257,7 @@ function buildChips() {
 
 /* ---------------- data card ---------------- */
 function stat(label, value, wide = false) {
-  return `<div${wide ? ' class="wide-stat"' : ''}><dt>${label}</dt><dd>${value}</dd></div>`;
+  return `<div${wide ? ' class="wide-stat"' : ''}><dt>${label}</dt><dd>${/\d/.test(String(value)) ? bdi(value) : value}</dd></div>`;
 }
 function showCardMedia(clip) {
   const wrap = $('#cardMedia'), video = $('#cardVideo');
@@ -269,7 +298,7 @@ function ghostOthers(selectedId) {
 function renderCard(f) {
   const card = $('#card');
   card.hidden = false;
-  $('#cardCode').textContent = `${f.code} · ${f.id}`;
+  $('#cardCode').textContent = `${iso(f.code)} · ${iso(f.id)}`;
   $('#cardName').textContent = f.id === 'F17' ? 'Top Guest Floor (F17)' : f.name;
   const badge = $('#cardBadge');
   badge.hidden = f.id !== 'F17';
@@ -293,10 +322,10 @@ function renderH2Card() {
   $('#cardName').textContent = t().h2Name;
   $('#cardBadge').hidden = true;
   $('#cardStats').innerHTML =
-    stat(t().electrolyzer, '50 <small>kW</small>') +
-    stat(t().fuelCell, '30 <small>kW</small>') +
-    stat(t().tank, '20 <small>kg H₂</small>') +
-    stat(t().pvArray, '145 <small>kWp</small>');
+    stat(t().electrolyzer, `${FACTS.electrolyzerKW} <small>kW</small>`) +
+    stat(t().fuelCell, `${FACTS.fuelCellKW} <small>kW</small>`) +
+    stat(t().tank, `${FACTS.h2TankKg} <small>kg H₂</small>`) +
+    stat(t().pvArray, `${FACTS.pvKWp} <small>kWp · schematic</small>`);
   $('#cardNotes').textContent = t().h2Notes;
   showCardMedia('roof-plant');
   updateOpenBtn(); updateStepper();
@@ -314,7 +343,7 @@ function updateStepper() {
     const r = state.rooms[state.roomIndex];
     const isGuest = byId[state.open]?.type === 'rooms';
     $('#roomLabel').textContent = r
-      ? `${r.userData.label} · ${state.roomIndex + 1} ${t().of} ${state.rooms.length}${isGuest ? ' · ' + t().perRoom : ''}`
+      ? `${r.userData.label} · ${iso(state.roomIndex + 1)} ${t().of} ${iso(state.rooms.length)}${isGuest ? ' · ' + iso(t().perRoom) : ''}`
       : '—';
   }
 }
@@ -354,6 +383,8 @@ const floorGroups = {};        // id -> group (for lift/fade)
 let band = null, interior = null, h2Group = null, clouds = [], labelSprite = null, dust = null;
 let landscapeGroup = null, sunLight = null, hemiLight = null, starMat = null, starPoints = null, lobbyLight = null;
 let decorGroup = null, groundMat = null, plazaMat = null, interiorLight = null;
+let cctvGroup = null, ghostOutlineGroup = null, shadowDirty = true;
+const markShadowDirty = () => { shadowDirty = true; };
 const cityMats = [];
 const ORIGINALS = new Map(); // object -> {pos, rot} exact restore snapshot
 const glassMats = [];
@@ -379,6 +410,7 @@ const easeInOut = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 
 
 function flyTo(pos, target, dur = 1.6, done) {
   if (!camera) return;
+  if (reducedMotion) { camera.position.set(...pos); controls.target.set(...target); done?.(); return; }
   const p0 = camera.position.clone(), t0 = controls.target.clone();
   const p1 = new THREE.Vector3(...pos), t1 = new THREE.Vector3(...target);
   tween(dur, (k) => {
@@ -515,7 +547,7 @@ function buildTower() {
     dayTex.repeat.copy(tex.repeat);
     const glass = new THREE.MeshStandardMaterial({
       map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: .5,
-      roughness: .32, metalness: .15,
+      roughness: .16, metalness: .38,
     });
     glass.userData.dayMap = dayTex; glass.userData.nightMap = tex;
     glassMats.push(glass);
@@ -557,6 +589,7 @@ function buildTower() {
   const crown = new THREE.Mesh(new THREE.BoxGeometry(TOWER.w + 1.2, .5, TOWER.d + 1.2), MAT.brass);
   crown.position.y = TOTAL_H + .25;
   scene.add(crown);
+  const crownGlow=new THREE.Mesh(new THREE.BoxGeometry(TOWER.w+1.7,.14,TOWER.d+1.7),MAT.brassGlow); crownGlow.position.y=TOTAL_H+.58; scene.add(crownGlow);
   const pvGroup = new THREE.Group();
   for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(4.6, .18, 4.4), MAT.pv);
@@ -568,7 +601,7 @@ function buildTower() {
     pvGroup.add(leg);
   }
   scene.add(pvGroup);
-  floorGroups.R.userData.extras = [crown, pvGroup];
+  floorGroups.R.userData.extras = [crown, crownGlow, pvGroup];
 
   // pool deck on the podium roof (F3)
   const deck = new THREE.Group();
@@ -678,6 +711,9 @@ function buildLandscape() {
   plazaRing.rotation.x = -Math.PI / 2;
   plazaRing.position.y = .05;
   landscapeGroup.add(plazaRing);
+  [34,52,66].forEach((r)=>{const ring=new THREE.Mesh(new THREE.RingGeometry(r-.35,r+.35,72),new THREE.MeshBasicMaterial({color:0xc9a45c,transparent:true,opacity:.28,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.045;landscapeGroup.add(ring);});
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;const path=new THREE.Mesh(new THREE.BoxGeometry(3.2,.06,58),MAT.pave);path.position.set(Math.cos(a)*49,.04,Math.sin(a)*49);path.rotation.y=-a+Math.PI/2;landscapeGroup.add(path);}
+  [92,118].forEach((r)=>{const road=new THREE.Mesh(new THREE.RingGeometry(r-4,r+4,80),new THREE.MeshStandardMaterial({color:0x33302b,roughness:1}));road.rotation.x=-Math.PI/2;road.position.y=.03;landscapeGroup.add(road);});
   // roads out of the plaza
   [[0, 105, 12, 70], [-105, 0, 70, 12], [105, -30, 70, 12]].forEach(([x, z, w, d]) => {
     const road = new THREE.Mesh(new THREE.BoxGeometry(w, .08, d),
@@ -735,20 +771,28 @@ function buildLandscape() {
       landscapeGroup.add(ball);
     }
   });
-  // dim city blocks on the horizon
+  // dim city blocks: seeded, facing centre, grounded, shared textures (v8.4)
+  const rng=seeded(20261225);
+  const cityTexSets=[0,1,2,3].map((i)=>({night:windowAtlas(8,10,.22+i*.05),day:windowAtlas(8,10,.03,true)}));
+  const cityShared=cityTexSets.map(({night,day})=>{const m=new THREE.MeshStandardMaterial({map:night,color:0x9aa6ba,roughness:1,emissive:0xffffff,emissiveMap:night,emissiveIntensity:.14});m.userData.dayMap=day;m.userData.nightMap=night;return m;});
+  const aoMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.32,depthWrite:false});
+  const capMat=new THREE.MeshStandardMaterial({color:0x2a2620,roughness:.95});
   for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * Math.PI * 2 + Math.random() * .15;
-    const r = 128 + Math.random() * 48;
-    const h = 14 + Math.random() * 42;
-    const cityTex = windowAtlas(8, 10, .3);
-    const cityDayTex = windowAtlas(8, 10, .03, true);
-    const cityMat = new THREE.MeshStandardMaterial({ map: cityTex, color: 0xaab4c8, roughness: 1, emissive: 0xffffff, emissiveMap: cityTex, emissiveIntensity: .2 });
-    cityMat.userData.dayMap = cityDayTex; cityMat.userData.nightMap = cityTex;
-    cityMats.push(cityMat);
-    const block = new THREE.Mesh(new THREE.BoxGeometry(14 + Math.random() * 16, h, 14), cityMat);
+    const a = (i / 26) * Math.PI * 2 + rng() * .12;
+    const band=i%3, r = 126 + band*22 + rng() * 14;
+    const h = Math.max(12,(46-band*9)*(0.55+rng()*0.75));
+    const w=14+rng()*16, d=12+rng()*10;
+    const mat=cityShared[i%4]; cityMats.push(mat);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     block.name = 'city';
     block.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
+    block.rotation.y=-a+Math.PI/2+(rng()-.5)*.08;
     landscapeGroup.add(block);
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(w+.7,.7,d+.7),capMat);
+    cap.position.copy(block.position); cap.position.y=h+.35; cap.rotation.y=block.rotation.y; landscapeGroup.add(cap);
+    if(i%3===0){const step=new THREE.Mesh(new THREE.BoxGeometry(w*.62,h*.28,d*.62),mat);step.name='city';step.position.copy(block.position);step.position.y=h+h*.14;step.rotation.y=block.rotation.y;landscapeGroup.add(step);cityMats.push(mat);}
+    const ao=new THREE.Mesh(new THREE.CircleGeometry(Math.max(w,d)*.78,28),aoMat);
+    ao.rotation.x=-Math.PI/2; ao.position.set(block.position.x,.06,block.position.z); landscapeGroup.add(ao);
   }
   // stars
   const starGeo = new THREE.BufferGeometry();
@@ -872,7 +916,7 @@ function buildAnnotations() {
   annoEls = ANNO_POINTS.map((a) => {
     const el = document.createElement('div');
     el.className = 'anno';
-    el.innerHTML = `<span class="tag">${t().anno[a.key]}</span><span class="leader"></span><span class="pin"></span>`;
+    el.innerHTML = `<span class="tag">${bdi(t().anno[a.key])}</span><span class="leader"></span><span class="pin"></span>`;
     wrap.appendChild(el);
     return { el, ...a };
   });
@@ -919,18 +963,25 @@ function showBand(f) {
   });
   scene.add(band);
 }
+function fitDist(height,width,margin=1.1){
+  const v=Math.tan(THREE.MathUtils.degToRad(23));
+  const aspect=camera?camera.aspect:innerWidth/innerHeight;
+  const dist=Math.max((height/2)/v,(width/2)/(v*Math.max(aspect,.42)))*margin;
+  return Math.min(224,Math.max(92,dist));
+}
 function cameraForFloor(f) {
   const { base, h } = floorY[f.id];
   const cy = base + h / 2;
-  const dist = f.shape === 'podium' ? 126 : 120;   // pulled back: crown never cropped
+  const dist = fitDist(TOTAL_H+10, PODIUM.w+14, isMobile?1.04:1.0);
   const az = camera ? Math.atan2(camera.position.x, camera.position.z) : .7;
   return {
-    pos: [Math.sin(az) * dist, Math.max(24, cy + 30), Math.cos(az) * dist],
-    target: [0, Math.max(17, cy * .74), 0],        // ground/plaza stays in frame
+    pos: [Math.sin(az) * dist, Math.max(26, cy + dist*.24), Math.cos(az) * dist],
+    target: [0, Math.max(16, cy * .72), 0],
   };
 }
 function selectFloor(f, { fly = false } = {}) {
   if (!state.introDone) return;
+  if (controls) controls.autoRotate=false; updateSpinBtn();
   if (state.open && state.open !== f.id) closeFloor(true);
   state.selected = f;
   state.h2Selected = false;
@@ -966,13 +1017,13 @@ function stopAutoRotate() {
 
 /* ---------------- interior (lift the building open) ---------------- */
 const ZONES = {
-  B: ['Transformers 2×800 kVA', 'Generator 630 kVA', 'MDB', 'Laundry', 'Stores & workshops', 'Fire pump 45 kW'],
+  B: [`Transformers ${FACTS.transformers.count}×${FACTS.transformers.kVA} kVA`, 'Generator 630 kVA', 'MDB', 'Laundry', 'Stores & workshops', 'Fire pump 45 kW'],
   G: ['Lobby & reception', 'All-day dining', 'Asian restaurant', 'Bar / lounge', 'Administration', 'Atrium'],
   F1: ['Dining hall', 'Lounge', 'Dining hall', 'Lounge', 'DALI scene lighting'],
   F2: ['Meeting rooms', 'Business centre', 'Main kitchen', 'Finance / admin', 'Meeting rooms'],
   F3: ['Fitness club', 'Swimming pool', 'Kids pool', 'Changing rooms', 'Sky bar'],
   F4: ['AHUs', 'Transfer pumps', 'Riser SMDB-T', 'BMS / IoT gateway'],
-  R: ['PV strings 145 kWp', 'Inverters', 'Condensing units', 'Lift machine room'],
+  R: [`PV strings ${FACTS.pvKWp} kWp (schematic layout)`, 'Inverters', 'Condensing units', 'Lift machine room'],
 };
 function zoneLayout(f) {
   // returns [{label,x,z,w,d}] inside the floor plate
@@ -1110,7 +1161,7 @@ function buildInterior(f) {
       box(r.w - 3, 1.05, 1.2, 0xb9c2cc, cx, .92, cz - r.d / 2 + 1.5);
       box(r.w - 4, 1.05, 1.4, 0x8a8f96, cx, .92, cz + .6);
       for (let i = 0; i < 4; i++) cyl(.55, .18, 0x2e2a26, cx - r.w / 2 + 3 + i * 2.6, 1.55, cz + .6);
-    } else if (/pv strings/.test(L)) {
+    } else if (/pv strings/i.test(L)) {
       for (let i = 0; i < 4; i++) { const pn = box(3.4, .16, 2.8, 0x1d4e79, cx - r.w / 2 + 2.6 + i * 3.9, 1.25, cz, 0x0a2c4a); pn.rotation.x = -.34; }
     } else if (/condensing|ahu/.test(L)) {
       for (let i = 0; i < 3; i++) { box(3, 1.9, 2.4, 0x9aa4ae, cx - r.w / 2 + 2.6 + i * 4.1, 1.35, cz);
@@ -1199,6 +1250,79 @@ function setGroupFade(group, opacity) {
     }
   });
 }
+
+/* CCTV layer: one InstancedMesh, exactly FACTS.cctv.total points.
+   Counts per floor are the design distribution; point positions are schematic. */
+function buildCctvLayer() {
+  const total = FACTS.cctv.total;
+  const geo = new THREE.SphereGeometry(.34, 10, 8);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xff5a4d, transparent: true, opacity: .95, depthTest: false });
+  const mesh = new THREE.InstancedMesh(geo, mat, total);
+  mesh.renderOrder = 30; mesh.frustumCulled = false;
+  const m4 = new THREE.Matrix4(); let n = 0;
+  const place = (x, y, z) => { m4.makeTranslation(x, y, z); mesh.setMatrixAt(n++, m4); };
+  Object.entries(FACTS.cctv.byFloor).forEach(([id, count]) => {
+    if (id === 'elevator') { // 4 elevator cameras up the core
+      ['G', 'F6', 'F12', 'F17'].slice(0, count).forEach((fid) =>
+        place(0, floorY[fid].top - .7, -4));
+      return;
+    }
+    const f = byId[id], dims = f.shape === 'podium' ? PODIUM : TOWER;
+    const y = floorY[id].top - .55, rnd = seeded(213 + id.length * 97 + count);
+    for (let i = 0; i < count; i++) {
+      // perimeter-biased schematic spread inside the plate
+      const edge = rnd();
+      const x = (rnd() * 2 - 1) * (dims.w / 2 - 1.6);
+      const z = edge < .62 ? (rnd() < .5 ? -1 : 1) * (dims.d / 2 - 1.4 - rnd() * 2.2)
+                           : (rnd() * 2 - 1) * (dims.d / 2 - 1.6);
+      place(x, y, z);
+    }
+  });
+  console.assert(n === total, `CCTV instances ${n} !== ${total}`);
+  mesh.instanceMatrix.needsUpdate = true;
+  cctvGroup = new THREE.Group(); cctvGroup.add(mesh);
+  cctvGroup.visible = false;
+  scene.add(cctvGroup);
+}
+function syncCctvVisibility() {
+  if (cctvGroup) cctvGroup.visible = state.cctv && !state.open;
+  const legend = $('#cctvLegend');
+  if (legend) { legend.hidden = !state.cctv; legend.innerHTML = bdi(t().cctvLegend); }
+}
+function updateCctvBtn() {
+  const b = $('#cctvToggle');
+  if (b) { b.innerHTML = bdi(t().cctvBtn); b.setAttribute('aria-pressed', String(state.cctv)); b.classList.toggle('active', state.cctv); }
+  syncCctvVisibility();
+}
+function toggleCCTV(force) {
+  state.cctv = force !== undefined ? !!force : !state.cctv;
+  updateCctvBtn();
+  return state.cctv;
+}
+$('#cctvToggle')?.addEventListener('click', () => toggleCCTV());
+
+/* Ghost outline for floors lifted above an opened floor: faint shell +
+   brass edges, so the tower silhouette stays readable (never cropped crown). */
+function clearGhostOutlines() {
+  if (ghostOutlineGroup && scene) scene.remove(ghostOutlineGroup);
+  ghostOutlineGroup = null;
+}
+function buildGhostOutlines(above, liftOf) {
+  clearGhostOutlines();
+  ghostOutlineGroup = new THREE.Group();
+  above.forEach((af, i) => {
+    const dims = af.shape === 'podium' ? PODIUM : TOWER;
+    const { base, h } = floorY[af.id];
+    const box = new THREE.BoxGeometry(dims.w, h - .12, dims.d);
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box),
+      new THREE.LineBasicMaterial({ color: 0xe6c887, transparent: true, opacity: 0, depthWrite: false }));
+    edges.position.y = base + h / 2 + liftOf(i);
+    edges.userData.ghostFor = af.id;
+    ghostOutlineGroup.add(edges);
+  });
+  scene.add(ghostOutlineGroup);
+  return ghostOutlineGroup;
+}
 function openFloor(f) {
   if (!scene || state.open) return;
   stopAutoRotate();
@@ -1217,23 +1341,31 @@ function openFloor(f) {
       setGroupFade(e, 1 - k * .92);
     });
   }, null, easeInOut);
+  const liftOf = (i) => 18 + i * 2.4;
+  const outlines = buildGhostOutlines(above, liftOf);
+  syncCctvVisibility(); markShadowDirty();
   above.forEach((af, i) => {
     const g = floorGroups[af.id];
     const orig = ORIGINALS.get(g);
     const extras = (g.userData.extras || []).map((e) => ({ e, orig: ORIGINALS.get(e) }));
-    const lift = 18 + i * 2.4;
+    const lift = liftOf(i);
+    const edge = outlines.children[i];
+    const edgeY0 = edge.position.y - lift;
     tween(1.5, (k) => {
       g.position.y = orig.pos.y + lift * k;
-      setGroupFade(g, 1 - k * .965);
+      setGroupFade(g, 1 - k * .94);           // ghost shell, stays visible
+      edge.position.y = edgeY0 + lift * k;
+      edge.material.opacity = .38 * k;        // brass outline takes over
       extras.forEach(({ e, orig: eo }) => {
         if (eo) e.position.y = eo.pos.y + lift * k;
-        setGroupFade(e, 1 - k * .965);
+        setGroupFade(e, 1 - k * .94);
       });
+      markShadowDirty();
     }, null, easeInOut);
   });
   const { base } = floorY[f.id];
   const dims = f.shape === 'podium' ? PODIUM : TOWER;
-  const dist = Math.max(dims.w, dims.d) * 2.05;
+  const dist = fitDist(dims.d*1.7,dims.w*1.25,1.12);
   // steep top-down isometric, wide enough that the whole plate + label fit;
   // lifted stack is faded to a ghost so no cropped crown intrudes
   flyTo([dist * .36, base + dist * 1.32, dist * .54], [0, base + .6, 0], 1.7);
@@ -1245,13 +1377,13 @@ function closeFloor(instant = false) {
   const openId = state.open;
   if (instant) { resetModelState(); }
   else {
-    state.open = null;
+    state.open = null; clearGhostOutlines(); markShadowDirty();
     if (labelSprite) { scene.remove(labelSprite); labelSprite = null; }
     if (interior) { scene.remove(interior); interior = null; }
     if (interiorLight) { scene.remove(interiorLight); interiorLight = null; }
     state.rooms = []; state.roomIndex = -1;
     const idx = FLOORS.findIndex((x) => x.id === openId);
-    const settle = (g) => {
+    const settle = (g) => { g.visible=true; (g.userData.extras||[]).forEach(e=>e.visible=true);
       const orig = ORIGINALS.get(g);
       const y0 = g.position.y;
       const extras = (g.userData.extras || []).map((e) => ({ e, orig: ORIGINALS.get(e), y0: e.position.y }));
@@ -1273,6 +1405,7 @@ function closeFloor(instant = false) {
     const { pos, target } = cameraForFloor(state.selected);
     flyTo(pos, target, 1.5);
   }
+  syncCctvVisibility(); markShadowDirty();
   updateOpenBtn(); updateStepper();
 }
 
@@ -1297,7 +1430,7 @@ function bindPicking() {
     const targets = [...Object.values(floorMeshes)];
     if (h2Group) targets.push(...h2Group.children);
     const hit = raycaster.intersectObjects(targets, false)
-      .find((h) => h.object.visible && (h.object.material.opacity === undefined || h.object.material.opacity > .4 || Array.isArray(h.object.material)));
+      .find((h) => { const m = Array.isArray(h.object.material) ? h.object.material[0] : h.object.material; return h.object.visible && (m?.opacity === undefined || m.opacity > .4); }); // ghost shells (opacity~.06) not pickable
     if (!hit) return;
     if (hit.object.userData.h2) selectH2();
     else if (hit.object.userData.floorId) selectFloor(byId[hit.object.userData.floorId]);
@@ -1318,7 +1451,7 @@ function finishIntro() {
   camera.position.set(...ORBIT_POS);
   controls.target.set(...ORBIT_TARGET);
   controls.enabled = true;
-  if (!reducedMotion && !state.interacted) controls.autoRotate = true;
+  if (!reducedMotion && !state.interacted) { controls.autoRotate = true; state.attractEnd = performance.now()+12000; } updateSpinBtn();
   $('#skipIntro').hidden = true;
   $('#bigTitle').style.opacity = 0;
   $('#loader').classList.add('gone');
@@ -1378,18 +1511,22 @@ function init() {
     const fb = $('#fallback');
     fb.hidden = false;
     $('#fallbackList').innerHTML = [...FLOORS].reverse().map((f) =>
-      `<div class="fb-row"><b>${f.code}</b><span>${f.name}</span><i>${f.connectedKW} kW</i></div>`).join('');
+      `<div class="fb-row"><b>${bdi(f.code)}</b><span>${f.name}</span><i>${bdi(f.connectedKW + ' kW')}</i></div>`).join('');
     window.__exploreReady = true;
     return;
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 1.75)); // v8.4: match twin/journey cap
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;   // on-demand only (see markShadowDirty)
+  renderer.shadowMap.needsUpdate = true;
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x54507e);
-  scene.fog = new THREE.Fog(0x8a5a4a, 210, 520);
+  scene.fog = new THREE.Fog(0x8a5a4a, 165, 470);
   camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, .5, 900);
   camera.position.set(...ORBIT_POS);
 
@@ -1398,7 +1535,7 @@ function init() {
   controls.enableDamping = true;
   controls.dampingFactor = .06;
   controls.minDistance = 34;
-  controls.maxDistance = 230;
+  controls.maxDistance = 240;
   controls.minPolarAngle = .1;
   controls.maxPolarAngle = 1.53;
   controls.autoRotateSpeed = .55;
@@ -1409,7 +1546,12 @@ function init() {
   scene.add(hemiLight);
   sunLight = new THREE.DirectionalLight(0xffb066, 2.1);
   sunLight.position.set(-90, 70, 60);
-  scene.add(sunLight);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
+  Object.assign(sunLight.shadow.camera, { left: -95, right: 95, top: 110, bottom: -40, near: 10, far: 420 });
+  sunLight.shadow.camera.updateProjectionMatrix();
+  sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 1.2;
+  scene.add(sunLight); scene.add(sunLight.target);
   const rim = new THREE.DirectionalLight(0x6f8fd0, .8);
   rim.position.set(80, 50, -90);
   scene.add(rim);
@@ -1440,27 +1582,39 @@ function init() {
   cloneMaterials(decorGroup);
   Object.values(floorGroups).forEach((g) => (g.userData.extras || []).forEach(cloneMaterials));
   cloneMaterials(h2Group);
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    o.receiveShadow = true;
+    o.castShadow = !(o.name === 'ground' || o.name === 'plaza');
+  });
+  buildCctvLayer(); updateCctvBtn();
   snapshotOriginals();
   bindPicking();
+  markShadowDirty();
 
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth <= 820 ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth <= 820 ? 1.5 : 1.75));
+    if(state.selected&&!state.open&&state.introDone){const c=cameraForFloor(state.selected);camera.position.set(...c.pos);controls.target.set(...c.target);}
   });
 
   clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), .05);
     stepTweens(dt);
+    if (tweens.length) markShadowDirty();
     clouds.forEach((c) => {
+      if (reducedMotion) return;
       c.position.x += c.userData.drift * dt;
       if (c.position.x > 150) c.position.x = -150;
     });
     if (dust && !reducedMotion) { dust.rotation.y += dt * .012; dust.position.y = Math.sin(clock.elapsedTime * .18) * 1.6; }
-    if (band) band.children[0].material.opacity = .11 + Math.sin(clock.elapsedTime * 2.4) * .05;
+    if (band) band.children[0].material.opacity = reducedMotion ? .13 : .11 + Math.sin(clock.elapsedTime * 2.4) * .05;
+    if (controls.autoRotate && state.attractEnd && performance.now()>state.attractEnd) { controls.autoRotate=false; updateSpinBtn(); }
     if (controls.enabled) controls.update();
+    if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
     renderer.render(scene, camera);
     updateAnnotations();
   });
@@ -1508,11 +1662,11 @@ function solarParams(hour) {
 function applySolar(hour) {
   const label = $('#solarLabel'), note = $('#solarNote');
   const hh = Math.floor(hour), mm = Math.round((hour - hh) * 60);
-  if (label) label.textContent = `${hour < 7 || hour > 19 ? '☾' : '☀'} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-  if (note) note.textContent = hour >= 10 && hour <= 15 ? '145 kWp PV · peak sun'
-    : hour >= 7 && hour < 18 ? '145 kWp PV · generating'
-    : hour >= 18 && hour < 20 ? '145 kWp PV · dusk, H₂ charging'
-    : '30 kW fuel cell · night supply';
+  if (label) label.textContent = `${hour < 7 || hour > 19 ? '☾' : '☀'} ${iso(String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0'))}`;
+  if (note) note.innerHTML = bdi(hour >= 10 && hour <= 15 ? t().solarPeak
+    : hour >= 7 && hour < 18 ? t().solarGen
+    : hour >= 18 && hour < 20 ? t().solarDusk
+    : t().solarNight);
   const P = solarParams(hour);
   window.__solarState = { hour, ...P };   // inspectable proof the slider drives the scene
   const setRGB = (color, rgb) => color.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
@@ -1524,6 +1678,7 @@ function applySolar(hour) {
   const elev = Math.sin(frac * Math.PI);
   const az = Math.PI * (0.15 + frac * 1.1);
   sunLight.position.set(Math.cos(az) * 140, 16 + elev * 150, Math.sin(az) * 95 + 35);
+  markShadowDirty();
   sunLight.intensity = P.sunI;
   setRGB(sunLight.color, P.sunColor);
   if (hemiLight) {
@@ -1549,6 +1704,6 @@ function applySolar(hour) {
 }
 $('#solarRange')?.addEventListener('input', (e) => applySolar(parseFloat(e.target.value)));
 
-window.__exploreDebug = { state, resetView, resetModelState, assembleTower, openFloor, closeFloor, selectFloor, solarParams, applySolar, ORIGINALS, floorGroups, get landscapeGroup() { return landscapeGroup; }, get starPoints() { return starPoints; }, get scene() { return scene; }, get controls() { return controls; }, glassMats };
+window.__exploreDebug = { FACTS, toggleCCTV, get cctvGroup() { return cctvGroup; }, get ghostOutlineGroup() { return ghostOutlineGroup; }, get shadowDirty() { return shadowDirty; }, state, resetView, resetModelState, assembleTower, openFloor, closeFloor, selectFloor, solarParams, applySolar, ORIGINALS, floorGroups, get landscapeGroup() { return landscapeGroup; }, get starPoints() { return starPoints; }, get scene() { return scene; }, get controls() { return controls; }, glassMats };
 applyLang(); // builds rail/chips/annotations in EN, sets dir
 init();

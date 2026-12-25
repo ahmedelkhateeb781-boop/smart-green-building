@@ -15,17 +15,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"../twin/vendor/three.module.js"}}</script>
-<link rel="stylesheet" href="journey.css?v=8">
+<link rel="stylesheet" href="journey.css?v=9">
 </head>
 <body>
-<div class="curtain" aria-hidden="true"><span>Smart <em>Green</em> Building</span></div>
 <canvas id="scene" aria-label="3D scroll journey: the hotel tower is built stage by stage as you scroll"></canvas>
 
 <!-- Fallback / loading layer: existing journey media, crossfaded per stage.
      Shown until WebGL starts, and instead of it if WebGL is unavailable. -->
 <div class="fallback" id="fallback" aria-hidden="true">
-  <video class="fb show" data-fb="0" muted loop playsinline autoplay preload="metadata" poster="media/facade-poster.webp">
-    <source src="media/tower.mp4" type="video/mp4">
+  <video class="fb show" data-fb="0" muted loop playsinline preload="none" poster="media/facade-poster.webp">
+    <source src="media/tower-720.mp4" type="video/mp4">
   </video>
   <img class="fb" data-fb="1" src="media/facade-poster.webp" alt="" loading="lazy" decoding="async">
   <img class="fb" data-fb="2" src="media/lobby.webp" alt="" loading="lazy" decoding="async">
@@ -110,6 +109,6 @@
   </section>
 </main>
 
-<script type="module" src="journey-ascent.js?v=8"></script>
+<script type="module" src="journey-ascent.js?v=9"></script>
 </body>
 </html>

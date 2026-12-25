@@ -11,7 +11,7 @@
       window.SGB_EDIT_ENABLED = edit;
       var d = document.documentElement;
       if (!edit) d.classList.add('public-view');
-      try { if (edit || sessionStorage.getItem('sgb_intro')) d.classList.add('lux-seen'); } catch (e) { if (edit) d.classList.add('lux-seen'); }
+      
       var lang = 'en';
       try { lang = localStorage.getItem('sgb_lang') || 'en'; } catch (e) {}
       if (lang !== 'ar') lang = 'en';
@@ -41,17 +41,15 @@
   <!-- Google Fonts for English and Arabic typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Core Theme & Components Stylesheets -->
   <link rel="stylesheet" href="styles/main.css?v=17">
   <link rel="stylesheet" href="styles/components.css?v=13">
   <link rel="stylesheet" href="styles/light.css?v=1">
-  <link rel="stylesheet" href="styles/luxury.css?v=6">
+  <link rel="stylesheet" href="styles/luxury.css?v=7">
 </head>
 <body>
-  <div id="luxPreloader" aria-hidden="true">
-    <div class="lux-pre-word">Smart <em>Green</em> Building</div>
     <div class="lux-pre-ar" lang="ar">فندق يولّد طاقته بنفسه</div>
     <div class="lux-pre-line"><i></i></div>
     <div class="lux-pre-pct">00</div>
@@ -113,6 +111,19 @@
           <span class="ar" lang="ar" style="font-size:11px;opacity:.75;">لماذا الهيدروجين الأخضر</span>
         </span>
         <span style="margin-left:auto;color:#38BDF8;font-size:15px;">&rsaquo;</span>
+      </a>
+
+      <!-- Phases + plan gallery entry (static link, outside the generated nav) -->
+      <a href="/phases/" id="navPhases" title="Design phases and the real plan sheets gallery"
+         style="display:flex;align-items:center;gap:10px;margin:8px 10px 0;padding:10px 12px;border:1px solid rgba(201,164,92,.55);border-radius:10px;background:rgba(201,164,92,.1);text-decoration:none;color:inherit;">
+        <span style="display:inline-flex;color:#c9a45c;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </span>
+        <span style="display:flex;flex-direction:column;line-height:1.2;">
+          <span style="font-weight:700;font-size:13px;">Phases &amp; Plans</span>
+          <span class="ar" lang="ar" style="font-size:11px;opacity:.75;">مراحل المشروع ومعرض المخططات</span>
+        </span>
+        <span style="margin-left:auto;color:#c9a45c;font-size:15px;">&rsaquo;</span>
       </a>
 
       <!-- Sidebar Tools Panel -->
@@ -636,6 +647,6 @@
   <script src="scripts/plans-manager.js?v=9"></script>
   <script src="scripts/edit-engine.js?v=8"></script>
   <script src="scripts/app.js?v=24"></script>
-  <script src="scripts/luxury.js?v=3"></script>
+  <script src="scripts/luxury.js?v=4"></script>
 </body>
 </html>

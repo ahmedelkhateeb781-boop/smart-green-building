@@ -14,20 +14,6 @@ body{
 }
 canvas#scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;animation:canvasIn 1.15s cubic-bezier(.16,1,.3,1) both}
 @keyframes canvasIn{from{transform:scale(1.07)}to{transform:scale(1)}}
-/* entrance reveal: curtain wipes up fast, clears itself even without JS */
-.curtain{
-  position:fixed;inset:0;z-index:20;background:#171008;pointer-events:none;
-  display:flex;align-items:center;justify-content:center;
-  animation:curtainUp .95s cubic-bezier(.7,0,.2,1) .18s both;
-}
-.curtain span{
-  font-family:"Playfair Display",serif;font-size:clamp(26px,5.5vw,46px);letter-spacing:.04em;color:var(--ink);
-  animation:curtainWord .8s cubic-bezier(.16,1,.3,1) both;
-}
-.curtain em{color:var(--brass)}
-@keyframes curtainUp{to{transform:translateY(-100%);visibility:hidden}}
-@keyframes curtainWord{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-body.entered .curtain{animation:none;transform:translateY(-100%);visibility:hidden;transition:transform .45s cubic-bezier(.7,0,.2,1),visibility .45s}
 /* first caption lines rise in sequence */
 .step[data-stage="0"] .cap>*{animation:lineRise .85s cubic-bezier(.16,1,.3,1) both}
 .step[data-stage="0"] .cap>*:nth-child(1){animation-delay:.34s}
@@ -94,7 +80,7 @@ body.webgl .fallback{opacity:0}
 }
 .rail button i{
   position:absolute;right:0;top:50%;transform:translateY(-50%);
-  width:7px;height:7px;border-radius:50%;background:rgba(243,234,217,.35);transition:all .35s;
+  width:7px;height:7px;border-radius:50%;background:rgba(243,234,217,.35);transition:background .35s,transform .35s;
 }
 .rail button:hover .lbl,.rail button:focus-visible .lbl,.rail button.on .lbl{opacity:1;transform:none}
 .rail button.on{color:var(--ink)}
@@ -171,7 +157,6 @@ main{position:relative;z-index:3}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-snap-type:none}
-  .curtain{display:none}
   canvas#scene,.step[data-stage="0"] .cap>*{animation:none}
   .cap,.fallback,.fallback .fb,.rail .lbl{transition:none}
   .cap .hint i::after{animation:none}

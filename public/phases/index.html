@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراحل المشروع ومعرض المخططات · Smart Green Building</title>
+<meta name="description" content="مراحل تصميم فندق 17 دورًا: الأحمال، الإنارة، القوى، التيار الخفيف، الطاقة الشمسية والهيدروجين، إدارة الطاقة، والمناقشة — مع معرض اللوحات الحقيقية.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e14;--card:#141a26;--card2:#1a2233;--text:#f3ead9;--muted:#a89f8d;--brass:#c9a45c;--brass-soft:rgba(201,164,92,.45);--line:rgba(201,164,92,.22);--green:#34d399;--amber:#fbbf24}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 520px at 85% -10%,rgba(201,164,92,.16),transparent 60%),var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif;line-height:1.75}
+a{color:var(--brass)}img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 72px}
+header.top{display:flex;align-items:center;gap:14px;padding:18px 0;flex-wrap:wrap}
+.brand{font-family:"Playfair Display",serif;font-size:20px}.brand em{color:var(--brass)}
+.top nav{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.top nav a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--text);font-size:13.5px;font-weight:600}
+.top nav a:hover{border-color:var(--brass)}
+.hero{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(5,7,11,.92) 8%,rgba(5,7,11,.25) 55%,transparent)}
+.hero-copy{position:relative;z-index:1;padding:34px clamp(20px,5vw,52px)}
+.eyebrow{letter-spacing:.16em;font-size:11.5px;font-weight:800;color:var(--brass);text-transform:uppercase;margin:0 0 6px}
+h1{margin:0;font-size:clamp(30px,6vw,54px);line-height:1.25}
+.hero-copy p{margin:10px 0 0;color:#e7dcc4;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:26px;color:var(--brass);font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:13px;color:var(--muted)}
+section{margin-top:54px}
+h2{font-size:clamp(24px,4vw,34px);margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:720px}
+.note{font-size:13px;color:var(--muted);border-inline-start:3px solid var(--brass-soft);padding-inline-start:12px}
+/* phases */
+.phases{display:grid;gap:14px}
+.phase{display:grid;grid-template-columns:74px 1fr;gap:18px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:20px}
+.phase .num{font-family:"Playfair Display",serif;font-size:40px;color:transparent;-webkit-text-stroke:1.2px var(--brass);line-height:1;text-align:center}
+.phase h3{margin:0;font-size:19px}
+.phase p{margin:6px 0;color:#ddd2ba;font-size:14.5px}
+.phase .next{color:var(--text)}.phase .next b{color:var(--brass)}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 12px;border:1px solid var(--brass-soft);color:var(--brass);vertical-align:middle;margin-inline-start:8px}
+.badge.done{color:var(--green);border-color:rgba(52,211,153,.5)}
+.badge.prog{color:var(--amber);border-color:rgba(251,191,36,.5)}
+/* gallery */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 16px}
+.filters button[aria-pressed="true"]{background:var(--brass);color:#171207;border-color:var(--brass)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+figure button{display:block;width:100%;padding:0;border:0;background:#fff;cursor:zoom-in}
+figure img{width:100%;height:210px;object-fit:contain;display:block}
+figure.visual img{object-fit:cover}
+figcaption{padding:12px 14px;font-size:13.5px}
+figcaption b{display:block;font-size:14.5px}
+figcaption span{color:var(--muted);font-size:12.5px}
+[hidden]{display:none!important}
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(4,6,10,.94);z-index:50;display:none;flex-direction:column;padding:18px}
+#lb.open{display:flex}
+#lb img{flex:1;min-height:0;width:100%;object-fit:contain}
+#lb .bar{display:flex;align-items:center;gap:12px;padding-top:12px}
+#lb .bar b{flex:1}
+#lb button{font:inherit;font-weight:800;cursor:pointer;background:var(--card2);color:var(--text);border:1px solid var(--brass-soft);border-radius:10px;padding:8px 18px}
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:560px){.phase{grid-template-columns:1fr;padding:16px}.phase .num{text-align:start;font-size:30px}figure img{height:190px}.hero{min-height:300px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">Smart <em>Green</em> Building</div>
+  <nav aria-label="التنقل">
+    <a href="/">الرئيسية</a><a href="#phases">المراحل</a><a href="#gallery">معرض المخططات</a><a href="/explore/">استكشف 3D</a><a href="/journey/">رحلة المبنى</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <img src="../media/tower-dusk.webp" alt="برج الفندق وقت الغروب — تصور معماري" fetchpriority="high">
+  <div class="hero-copy">
+    <p class="eyebrow">Project Phases · Plan Gallery</p>
+    <h1>المشروع مرحلة مرحلة،<br>واللوحات زي ما اترسمت</h1>
+    <p>فندق فاخر 17 دورًا و117 غرفة في القاهرة — تصميم كهربائي متكامل من تقدير الأحمال لحد المناقشة، ومعرض اللوحات الحقيقية المتاحة من المشروع.</p>
+  </div>
+</div>
+
+<div class="stats" aria-label="أرقام المشروع الأساسية">
+  <div class="stat"><b>833.9 kVA</b><span>أقصى طلب (Maximum Demand)</span></div>
+  <div class="stat"><b>2 × 800 kVA</b><span>المحولات المختارة</span></div>
+  <div class="stat"><b>145 kWp</b><span>خلايا شمسية على السطح</span></div>
+  <div class="stat"><b>50 / 30 kW</b><span>محلّل هيدروجين / خلية وقود</span></div>
+  <div class="stat"><b>213</b><span>كاميرا CCTV — REV02</span></div>
+</div>
+
+<section id="phases" aria-labelledby="phases-h">
+  <p class="eyebrow">Design Phases</p>
+  <h2 id="phases-h">مراحل التصميم السبع</h2>
+  <p class="sub">كل مرحلة ليها هدف واضح وخطوة جاية واحدة تبدأ بيها. الحالة مكتوبة بس لما تكون معروفة من بيانات الفريق — من غير نسب متخيلة.</p>
+  <div class="phases">
+
+    <article class="phase"><div class="num">01</div><div>
+      <h3>تقدير الأحمال والتوزيع الرئيسي<span class="badge done">الأحمال مكتملة</span></h3>
+      <p>حساب أقصى طلب 833.9 kVA واختيار محولين 2×800 kVA، وبعده المخطط أحادي الخط (SLD) والصاعد (Riser) وجداول الكميات والمولد.</p>
+      <p class="next"><b>الخطوة الجاية:</b> إنهاء SLD / Riser / BOQ / المولد — دي الأجزاء المتبقية من المرحلة حسب آخر تحديث للفريق (25 نوفمبر).</p>
+    </div></article>
+
+    <article class="phase"><div class="num">02</div><div>
+      <h3>الإنارة — DIALux وAutoCAD<span class="badge done">مكتملة حسب تحديث الفريق</span></h3>
+      <p>تصميم إنارة كل الأدوار ومحاكاة DIALux، وجداول اللوحات (Panel Schedules) مبنية من المخططات نفسها.</p>
+      <p class="next"><b>الخطوة الجاية:</b> استكمال بيانات الدور الثالث والخامس والسطح الناقصة في جداول اللوحات — مكانها محدد ومش متعوّض بأرقام متخيلة.</p>
+    </div></article>
+
+    <article class="phase"><div class="num">03</div><div>
+      <h3>القوى — Small Power والميكانيكا<span class="badge prog">جارية</span></h3>
+      <p>مخارج القوى لكل دور وقوى الأحمال الميكانيكية، مع حسابات هبوط الجهد والقصر ومسارات الكابلات.</p>
+      <p class="next"><b>الخطوة الجاية:</b> تأكيد حالة مخارج القوى الحالية من الفريق واستكمال مخططات الأدوار الناقصة (الثالث والخامس والسطح).</p>
+    </div></article>
+
+    <article class="phase"><div class="num">04</div><div>
+      <h3>التيار الخفيف — CCTV وإنذار الحريق<span class="badge prog">جارية — CCTV REV02 جاهزة</span></h3>
+      <p>نظام CCTV بـ213 كاميرا و18 راك و8 أجهزة NVR (REV02)، بجانب إنذار الحريق والتحكم في الدخول.</p>
+      <p class="next"><b>الخطوة الجاية:</b> حسم فترة الاحتفاظ بالتسجيل (Retention) ومعدل البت (Bitrate) من حسابات CCTV، وعدّ كواشف الحريق من المخططات قبل أي رقم يتنشر.</p>
+    </div></article>
+
+    <article class="phase"><div class="num">05</div><div>
+      <h3>الطاقة الشمسية والهيدروجين الأخضر<span class="badge prog">جارية</span></h3>
+      <p>145 kWp خلايا شمسية على السطح، محلّل هيدروجين 50 kW وخلية وقود 30 kW لتخزين الطاقة النظيفة.</p>
+      <p class="next"><b>الخطوة الجاية:</b> إنهاء محاكاة الهيدروجين وربط نتائجها بأرقام المشروع الرسمية — أي رقم محاكاة يتعرض على إنه محاكاة.</p>
+    </div></article>
+
+    <article class="phase"><div class="num">06</div><div>
+      <h3>إدارة الطاقة والتحكم — EMS / GRMS<span class="badge prog">جارية</span></h3>
+      <p>نظام إدارة طاقة IoT يراقب الأحمال والتوليد، وتحكم غرف النزلاء (GRMS) لترشيد الاستهلاك.</p>
+      <p class="next"><b>الخطوة الجاية:</b> تحديث حالة GRMS من الفريق وتحديد نقاط القياس والتحكم لكل نظام قبل الدمج النهائي.</p>
+    </div></article>
+
+    <article class="phase"><div class="num">07</div><div>
+      <h3>التجهيز للمناقشة<span class="badge prog">جارية</span></h3>
+      <p>تجميع الكتاب واللوحات والعرض، وكل عضو يجهّز الجزء بتاعه — وجزء أحمد في المناقشة هو تصميم نظام CCTV.</p>
+      <p class="next"><b>الخطوة الجاية:</b> تدريب أسئلة وأجوبة على CCTV REV02، وتحديث حالة مهام الفريق وموعد اجتماع المشرف الجاي.</p>
+    </div></article>
+
+  </div>
+  <p class="note">حالات المراحل مبنية على آخر تحديث مسجل لمهام الفريق (25 نوفمبر) وعلى مخرجات لاحقة موثقة زي CCTV REV02 وجداول اللوحات. أي حالة أحدث من كده محتاجة تأكيد من الفريق قبل ما تتكتب هنا.</p>
+</section>
+
+<section id="gallery" aria-labelledby="gallery-h">
+  <p class="eyebrow">Plan Gallery</p>
+  <h2 id="gallery-h">معرض المخططات واللوحات</h2>
+  <p class="sub">اللوحات الحقيقية المتاحة حاليًا من ملفات المشروع. دوس على أي لوحة عشان تكبرها. اللوحات اللي عنوانها مش مكتوب عليها متسمية برقمها بس — من غير تخمين.</p>
+  <div class="filters" role="group" aria-label="تصفية المعرض">
+    <button type="button" data-f="all" aria-pressed="true">الكل</button>
+    <button type="button" data-f="cad" aria-pressed="false">لوحات CAD</button>
+    <button type="button" data-f="floors" aria-pressed="false">أدوار وسطح</button>
+    <button type="button" data-f="load" aria-pressed="false">الأحمال والواجهات</button>
+    <button type="button" data-f="visual" aria-pressed="false">تصورات المبنى</button>
+  </div>
+  <div class="grid" id="grid">
+    <figure data-cat="load"><button type="button"><img src="../media/plans/PL20.webp" alt="لوحة تقدير الأحمال — Load Estimation" loading="lazy" decoding="async"></button>
+      <figcaption><b>تقدير الأحمال — Load Estimation</b><span>PL20 · أقصى طلب 833.9 kVA · محولان 2×800 kVA</span></figcaption></figure>
+    <figure data-cat="floors"><button type="button"><img src="../media/plans/PL17.webp" alt="مخطط الدور الفني — Technical Floor Plan" loading="lazy" decoding="async"></button>
+      <figcaption><b>الدور الفني — Technical Floor Plan</b><span>PL17 · مقياس TL 1/100 كما هو مكتوب على اللوحة</span></figcaption></figure>
+    <figure data-cat="floors"><button type="button"><img src="../media/plans/PL18.webp" alt="مخطط السطح — Roof Plan" loading="lazy" decoding="async"></button>
+      <figcaption><b>السطح — Roof Plan</b><span>PL18 · مقياس TL 1/100 كما هو مكتوب على اللوحة</span></figcaption></figure>
+    <figure data-cat="load"><button type="button"><img src="../media/plans/PL19.webp" alt="واجهات المبنى — Elevations" loading="lazy" decoding="async"></button>
+      <figcaption><b>واجهات المبنى — Elevations</b><span>PL19 · واجهة جانبية وأمامية</span></figcaption></figure>
+    <figure data-cat="cad"><button type="button"><img src="../media/plans/PL10.webp" alt="لوحة مخطط CAD رقم PL10" loading="lazy" decoding="async"></button>
+      <figcaption><b>لوحة مخطط CAD</b><span>PL10 · العنوان غير مكتوب على الصورة المتاحة</span></figcaption></figure>
+    <figure data-cat="cad"><button type="button"><img src="../media/plans/PL11.webp" alt="لوحة مخطط CAD رقم PL11" loading="lazy" decoding="async"></button>
+      <figcaption><b>لوحة مخطط CAD</b><span>PL11 · العنوان غير مكتوب على الصورة المتاحة</span></figcaption></figure>
+    <figure data-cat="cad"><button type="button"><img src="../media/plans/PL15.webp" alt="لوحة مخطط CAD رقم PL15" loading="lazy" decoding="async"></button>
+      <figcaption><b>لوحة مخطط CAD</b><span>PL15 · العنوان غير مكتوب على الصورة المتاحة</span></figcaption></figure>
+    <figure data-cat="cad"><button type="button"><img src="../media/plans/PL16.webp" alt="لوحة مخطط CAD رقم PL16" loading="lazy" decoding="async"></button>
+      <figcaption><b>لوحة مخطط CAD</b><span>PL16 · العنوان غير مكتوب على الصورة المتاحة</span></figcaption></figure>
+    <figure class="visual" data-cat="visual"><button type="button"><img src="../journey/media/lobby.webp" alt="تصور البهو الرئيسي" loading="lazy" decoding="async"></button>
+      <figcaption><b>البهو الرئيسي</b><span>تصور معماري — مش لوحة تنفيذية</span></figcaption></figure>
+    <figure class="visual" data-cat="visual"><button type="button"><img src="../journey/media/roof.webp" alt="تصور سطح المبنى" loading="lazy" decoding="async"></button>
+      <figcaption><b>سطح المبنى</b><span>تصور معماري — مش لوحة تنفيذية</span></figcaption></figure>
+    <figure class="visual" data-cat="visual"><button type="button"><img src="../journey/media/facade-poster.webp" alt="تصور واجهة البرج" loading="lazy" decoding="async"></button>
+      <figcaption><b>واجهة البرج</b><span>تصور معماري — مش لوحة تنفيذية</span></figcaption></figure>
+  </div>
+  <p class="note">لسه ناقص صور لوحات من مجلد المشروع على Drive (إنارة وقوى وتيار خفيف لكل دور، DIALux، SLD) — هتتضاف هنا أول ما تتوفر كصور، وبنفس القاعدة: العنوان من اللوحة نفسها.</p>
+</section>
+
+<footer>
+  <span>Smart Green Building · مشروع تخرج MUST — هندسة القوى والآلات الكهربائية 2026/2027</span>
+  <a href="/">الرئيسية</a><a href="/explore/">استكشف 3D</a><a href="/why-hydrogen/">لماذا الهيدروجين الأخضر</a>
+</footer>
+</div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="عرض اللوحة مكبرة">
+  <img id="lb-img" alt="">
+  <div class="bar"><b id="lb-cap"></b><button type="button" id="lb-close">إغلاق ✕</button></div>
+</div>
+<script>
+(function(){
+  var grid=document.getElementById('grid');
+  document.querySelectorAll('.filters button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.filters button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      var f=b.dataset.f;
+      grid.querySelectorAll('figure').forEach(function(fig){
+        fig.hidden = !(f==='all'||fig.dataset.cat===f);
+      });
+    });
+  });
+  var lb=document.getElementById('lb'),img=document.getElementById('lb-img'),cap=document.getElementById('lb-cap'),last=null;
+  grid.querySelectorAll('figure').forEach(function(fig){
+    fig.querySelector('button').addEventListener('click',function(){
+      var im=fig.querySelector('img');last=this;
+      img.src=im.src;img.alt=im.alt;
+      cap.textContent=fig.querySelector('figcaption b').textContent+' — '+fig.querySelector('figcaption span').textContent;
+      lb.classList.add('open');document.getElementById('lb-close').focus();
+    });
+  });
+  function close(){lb.classList.remove('open');img.removeAttribute('src');if(last)last.focus();}
+  document.getElementById('lb-close').addEventListener('click',close);
+  lb.addEventListener('click',function(e){if(e.target===lb)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('open'))close();});
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /* Smart Green Building — luxury layer (prototype)
    Two warm colors only: deep charcoal-brown + warm brass.
    Engineering sections keep their existing palette/readability;
-   this file only adds accents, tilt affordances and reveal motion. */
+   this file only adds accents and reveal motion. */
 :root{
   --lux-brass:#c9a05a;
   --lux-brass-soft:rgba(201,160,90,.45);
@@ -31,8 +31,7 @@ body.light{
 #navJourney span{color:var(--lux-brass) !important}
 #navJourney span span{color:inherit !important}
 
-/* tilt cards (transform is set inline by luxury.js on fine pointers) */
-.card.kpi,.card.tile{transform-style:preserve-3d;will-change:transform}
+/* KPI/tile hover: border+shadow only (v8.4: tilt removed) */
 .card.kpi:hover,.card.tile:hover{
   border-color:var(--lux-brass-soft);
   box-shadow:0 18px 38px rgba(0,0,0,.45),0 0 0 1px var(--lux-brass-faint),0 10px 30px rgba(201,160,90,.10);
@@ -120,7 +119,7 @@ body.light .card.kpi:hover,body.light .card.tile:hover{
 
 /* ==========================================================================
    MASTERPIECE PASS (v3) — direction: Material calm + Reel as interface.
-   Signature: the tower at dusk, filmed — loader, hero film, marquee, footer.
+   Signature: the tower at dusk, filmed — hero film + footer only (v8.4).
    Ground #120b06 · ink #f3ead9 · one owned hue: brass #c9a05a.
    Display: Playfair Display · body: Plus Jakarta Sans / Cairo.
    One ease family cubic-bezier(.16,1,.3,1); ladder 180/450/700/1100ms.
@@ -135,24 +134,6 @@ body.light .card.kpi:hover,body.light .card.tile:hover{
 #main::-webkit-scrollbar{width:9px}
 #main::-webkit-scrollbar-thumb{background:linear-gradient(var(--lux-brass-soft),transparent);border-radius:99px}
 :focus-visible{outline:2px solid var(--lux-brass);outline-offset:2px}
-
-/* ---- cinematic preloader: honest, skippable, self-clearing without JS ---- */
-html.lux-seen #luxPreloader{display:none}
-#luxPreloader{
-  position:fixed;inset:0;z-index:400;background:var(--lux-ground);color:var(--lux-ink);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  animation:luxPreOut .7s var(--lux-ease) 1.3s both;cursor:pointer;
-}
-#luxPreloader.done{animation:none;transform:translateY(-100%);visibility:hidden;transition:transform .65s var(--lux-ease),visibility .65s}
-.lux-pre-word{font-family:var(--lux-serif);font-size:clamp(30px,6vw,54px);letter-spacing:.02em;animation:luxPreWord .8s var(--lux-ease) both}
-.lux-pre-word em{color:var(--lux-brass)}
-.lux-pre-ar{font-family:"Cairo",sans-serif;color:var(--lux-cream);opacity:.75;font-size:15px;animation:luxPreWord .8s var(--lux-ease) .12s both}
-.lux-pre-line{width:min(280px,60vw);height:1px;background:rgba(243,234,217,.16);overflow:hidden}
-.lux-pre-line i{display:block;height:100%;width:100%;background:var(--lux-brass);transform-origin:left;animation:luxPreLine 1.15s var(--lux-ease) both}
-.lux-pre-pct{font-family:var(--mono,monospace);font-size:12px;letter-spacing:.3em;color:var(--lux-brass);font-variant-numeric:tabular-nums}
-@keyframes luxPreWord{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-@keyframes luxPreLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes luxPreOut{to{transform:translateY(-100%);visibility:hidden}}
 
 /* ---- full-viewport cinematic hero: film + monument type + live twin inset ---- */
 #twinHero{
@@ -219,21 +200,6 @@ html.lux-seen #luxPreloader{display:none}
 [dir="rtl"] .lux-scroll-cue{right:auto;left:40px}
 [dir="rtl"] .lux-hero-ar{text-align:right}
 
-/* ---- marquee: the project's own words, one quiet strip ---- */
-.lux-marquee{
-  margin:0 -36px;overflow:hidden;border-block:1px solid var(--line);
-  padding:14px 0;background:var(--lux-ground);color:var(--lux-cream);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-          mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-}
-.lux-marquee-track{display:flex;gap:0;width:max-content;animation:luxMarquee 36s linear infinite}
-.lux-marquee:hover .lux-marquee-track{animation-play-state:paused}
-.lux-marquee span{
-  font-family:var(--lux-serif);font-size:19px;letter-spacing:.04em;white-space:nowrap;padding:0 14px;
-}
-.lux-marquee b{color:var(--lux-brass);font-weight:500}
-@keyframes luxMarquee{to{transform:translateX(-50%)}}
-
 /* ---- section headings: oversized index numerals, editorial rhythm ---- */
 .ph{padding-top:8px}
 .ph h1{position:relative}
@@ -249,16 +215,6 @@ html.lux-seen #luxPreloader{display:none}
 .lux-reveal{transform:translateY(26px);clip-path:inset(0 0 12% 0)}
 .lux-reveal.lux-in{clip-path:inset(0 0 0 0);transition:opacity .7s ease,transform .85s var(--lux-ease),clip-path .85s var(--lux-ease)}
 
-/* ---- custom cursor ring (native cursor kept; fine pointers only) ---- */
-.lux-cursor{
-  position:fixed;z-index:390;left:0;top:0;width:34px;height:34px;border-radius:50%;
-  border:1px solid var(--lux-brass-soft);pointer-events:none;opacity:0;
-  transform:translate(-50%,-50%);transition:width .25s ease,height .25s ease,opacity .3s ease,background .25s ease;
-}
-.lux-cursor.on{opacity:1}
-.lux-cursor.hot{width:56px;height:56px;background:rgba(201,160,90,.08)}
-.lux-cursor::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:var(--lux-brass);transform:translate(-50%,-50%)}
-
 /* ---- footer signature ---- */
 .lux-sign{
   flex-basis:100%;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
@@ -271,11 +227,9 @@ html.lux-seen #luxPreloader{display:none}
 
 @media (max-width:900px){
   #twinHero{margin:-18px -18px 0}
-  .lux-marquee{margin-inline:-18px}
 }
 @media (max-width:620px){
   #twinHero{margin:-14px -12px 0;height:calc(100svh - 52px);min-height:520px}
-  .lux-marquee{margin-inline:-12px}
   #twinHero .hero-copy{padding:0 20px 26px}
   #twinHero h1{font-size:clamp(46px,15vw,64px)}
   .lux-hero-stats .st{padding:12px 16px 0 0;margin-inline-end:14px}
@@ -283,14 +237,12 @@ html.lux-seen #luxPreloader{display:none}
   .ph[data-lux-num]::before{top:-22px;font-size:52px}
 }
 @media (prefers-reduced-motion:reduce){
-  #luxPreloader{display:none}
-  .lux-marquee-track,.lux-scroll-cue i{animation:none}
+  .lux-scroll-cue i{animation:none}
   #twinHero h1 .lux-line>span{animation:none}
-  .lux-cursor{display:none}
   .lux-reveal{clip-path:none}
 }
 @media print{
-  #luxPreloader,.lux-marquee,.lux-cursor,.lux-scroll-cue{display:none !important}
+  .lux-scroll-cue{display:none !important}
   #twinHero{height:auto;min-height:0;margin:0}
 }
 
@@ -435,9 +387,6 @@ body.lux-home #twinHero{
 .lux-twin-card:focus-within{border-color:var(--lux-brass);box-shadow:0 34px 80px rgba(0,0,0,.6),0 0 0 3px rgba(201,160,90,.35)}
 
 /* marquee joins the full-bleed band */
-body.lux-home .lux-marquee{
-  margin-inline-start:calc(-1 * (var(--sidebar-w) + 36px));margin-inline-end:-36px;
-}
 
 /* ---- 4. Executive Overview sheet ---- */
 #pg-home{
@@ -524,7 +473,7 @@ body.light #pg-home .tile small{color:#4c5665}
 @media (max-width:900px){
   body.lux-home #main{padding:70px 18px 40px;padding-inline-start:18px}
   body.lux-home #twinHero{margin:-70px -18px 0;margin-inline-start:-18px}
-  body.lux-home .lux-marquee{margin-inline:-18px}
+  body.lux-home
   body.lux-home .top-bar{inset-inline-start:0}
   /* sidebar is an off-canvas overlay on mobile, hero or not */
   body.lux-home #side{transform:translateX(-112%);opacity:0;visibility:hidden;pointer-events:none}
@@ -540,7 +489,7 @@ body.light #pg-home .tile small{color:#4c5665}
     margin:-66px -12px 0;margin-inline-start:-12px;
     height:max(100vh,600px);height:max(100svh,600px);
   }
-  body.lux-home .lux-marquee{margin-inline:-12px}
+  body.lux-home
   #twinHero .hero-copy{padding:0 20px 28px}
   .lux-hero-stats{margin-top:22px}
   .lux-hero-stats .st{padding:12px 0 0;padding-inline-end:18px;margin-inline-end:6px}
@@ -559,8 +508,7 @@ body.light #pg-home .tile small{color:#4c5665}
   .lux-menu-pill,.lux-twin-card{display:none !important}
   body.lux-home #main{padding:0;background:none}
   body.lux-home #twinHero{margin:0;height:auto}
-  body.lux-home .lux-marquee{margin-inline:0}
-  #pg-home{margin-top:0;padding:0;border:0;background:none;box-shadow:none}
+    #pg-home{margin-top:0;padding:0;border:0;background:none;box-shadow:none}
 }
 
 /* v5 homepage notes: stat never wraps, executive model image punch */

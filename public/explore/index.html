@@ -51,14 +51,16 @@
   <h1 data-i18n="title">Explore in 3D</h1>
   <p class="sub" data-i18n="sub">Drag to spin the tower. Tap a floor, then lift the building open.</p>
   <dl class="kpis">
-    <div><dt data-i18n="kpiDemand">Max demand</dt><dd>833.9<i>kVA</i></dd></div>
-    <div><dt data-i18n="kpiTrafo">Transformers</dt><dd>2×800<i>kVA</i></dd></div>
-    <div><dt data-i18n="kpiPv">Rooftop PV</dt><dd>145<i>kWp</i></dd></div>
+    <div><dt data-i18n="kpiDemand">Max demand</dt><dd><bdi class="num">833.9<i>kVA</i></bdi></dd></div>
+    <div><dt data-i18n="kpiTrafo">Transformers</dt><dd><bdi class="num">2×800<i>kVA</i></bdi></dd></div>
+    <div><dt data-i18n="kpiPv">Rooftop PV</dt><dd><bdi class="num">145<i>kWp</i></bdi></dd></div>
   </dl>
 </header>
 
 <!-- Top-right controls -->
 <div id="topControls">
+  <button id="spinToggle" class="pill" type="button" aria-pressed="false">▶ Spin</button>
+  <button id="cctvToggle" class="pill" type="button" aria-pressed="false">CCTV 213</button>
   <button id="langToggle" class="pill" type="button" aria-label="Switch language / تبديل اللغة">العربية</button>
   <a id="backLink" class="pill" href="../" data-i18n="back">← Back to project</a>
 </div>
@@ -70,7 +72,7 @@
 
 <!-- Floor rail -->
 <aside id="rail" aria-label="Floors">
-  <div class="rail-head"><span data-i18n="floors">Floors</span><b>20</b></div>
+  <div class="rail-head"><span data-i18n="floors">Floors</span><b><bdi class="num">20</bdi></b></div>
   <div id="railList"></div>
 </aside>
 
@@ -98,8 +100,9 @@
 <div id="solar" aria-label="Time of day">
   <span id="solarLabel">☀ 18:30</span>
   <input id="solarRange" type="range" min="6" max="21" step="0.25" value="18.5" aria-label="Solar time slider">
-  <span id="solarNote">145 kWp PV · dusk</span>
+  <span id="solarNote"><bdi class="num">145 kWp PV · schematic layout · dusk</bdi></span>
 </div>
+<p id="cctvLegend" hidden></p>
 <p id="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Click a floor</p>
 
 <script>

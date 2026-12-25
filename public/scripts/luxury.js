@@ -1,37 +1,9 @@
 /* Smart Green Building — luxury layer (prototype)
-   Vanilla tilt parallax, scroll reveal, self-drawing floor plan.
-   No dependencies. Pointer-only tilt; respects prefers-reduced-motion. */
+   Scroll reveal, self-drawing floor plan. No dependencies.
+   Respects prefers-reduced-motion. */
 (function () {
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  /* ---------- 3D tilt parallax (Vanilla-Tilt style, hand-rolled) ---------- */
-  function addTilt(el) {
-    if (el.dataset.luxTilt) return;
-    el.dataset.luxTilt = '1';
-    var raf = 0, tx = 0, ty = 0;
-    function apply() {
-      raf = 0;
-      el.style.transform = 'perspective(900px) rotateX(' + tx.toFixed(2) + 'deg) rotateY(' + ty.toFixed(2) + 'deg) translateY(-2px)';
-    }
-    el.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      var r = el.getBoundingClientRect();
-      var px = (e.clientX - r.left) / r.width - 0.5;
-      var py = (e.clientY - r.top) / r.height - 0.5;
-      ty = px * 7;   /* max ~3.5deg each way: subtle, luxury restraint */
-      tx = -py * 7;
-      if (!raf) raf = requestAnimationFrame(apply);
-    });
-    el.addEventListener('pointerleave', function () {
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
-      el.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1)';
-      el.style.transform = '';
-      setTimeout(function () { el.style.transition = ''; }, 480);
-    });
-  }
 
   /* ---------- reveal on scroll ---------- */
   var io = ('IntersectionObserver' in window && !reduce)
@@ -114,8 +86,16 @@
       isFallback = true;
       /* Baked-in data has no sheet images until the cloud state arrives;
          fall back to the published blueprint files so the gallery works. */
-      imgs = ['PL10', 'PL11', 'PL15', 'PL16', 'PL17', 'PL18', 'PL19', 'PL20'].map(function (n) {
-        return { getAttribute: function (a) { return a === 'src' ? 'media/plans/' + n + '.webp' : 'Blueprint sheet ' + n; } };
+      /* Captions only where the sheet itself is titled (PL17-PL20);
+         untitled CAD sheets keep their sheet number — no guessed floor/system. */
+      var SHEETS = {
+        PL10: 'CAD plan sheet PL10', PL11: 'CAD plan sheet PL11',
+        PL15: 'CAD plan sheet PL15', PL16: 'CAD plan sheet PL16',
+        PL17: 'Technical Floor Plan · PL17', PL18: 'Roof Plan · PL18',
+        PL19: 'Building Elevations · PL19', PL20: 'Load Estimation · PL20'
+      };
+      imgs = Object.keys(SHEETS).map(function (n) {
+        return { getAttribute: function (a) { return a === 'src' ? 'media/plans/' + n + '.webp' : SHEETS[n]; } };
       });
     }
     var total = imgs.length;
@@ -168,65 +148,14 @@
 
 
   /* ======================================================================
-     MASTERPIECE PASS (v3): preloader, cinematic hero film, count-ups,
-     magnetic CTAs, marquee, cursor ring, section numerals, signature.
+     Cinematic hero film, count-ups, section numerals, signature.
+     v8.4 simplify: preloader/marquee/cursor/magnetic/tilt/parallax removed
+     (one signature moment: the hero film; everything else quiet).
      Guidance: agami-ui (tokens, states, hero discipline), agami-motion
      (one subject per beat, deterministic, stops when unseen),
      awwwards-web-design (one signature, visible-by-default, honest loader).
      ====================================================================== */
   var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
-
-  /* ---- preloader: real progress (fonts + window load), <=1.4s, skippable ---- */
-  function initPreloader() {
-    var pre = document.getElementById('luxPreloader');
-    if (!pre) return;
-    try { sessionStorage.setItem('sgb_intro', '1'); } catch (e) {}
-    if (reduce) { pre.remove(); return; }
-    var pct = pre.querySelector('.lux-pre-pct');
-    var line = pre.querySelector('.lux-pre-line i');
-    var start = performance.now(), done = false, loaded = document.readyState === 'complete';
-    window.addEventListener('load', function () { loaded = true; });
-    function finish() {
-      if (done) return; done = true;
-      if (pct) pct.textContent = '100';
-      pre.classList.add('done');
-      setTimeout(function () { pre.remove(); }, 750);
-    }
-    pre.addEventListener('pointerdown', finish);
-    window.addEventListener('keydown', finish, { once: true });
-    (function tick(now) {
-      if (done) return;
-      var t = Math.min(1, (now - start) / 1150);
-      var p = Math.round(easeOut(t) * (loaded ? 100 : 92));
-      if (pct) pct.textContent = ('0' + p).slice(-2);
-      if (line) line.style.transform = 'scaleX(' + (p / 100) + ')';
-      if (t >= 1 && loaded) finish();
-      else if (now - start > 2200) finish(); /* never trap the visitor */
-      else requestAnimationFrame(tick);
-    })(start);
-  }
-
-  /* ---- magnetic buttons: move toward pointer, spring back ---- */
-  function addMagnetic(el) {
-    if (!finePointer || reduce || el.dataset.luxMag) return;
-    el.dataset.luxMag = '1';
-    var raf = 0;
-    el.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      var r = el.getBoundingClientRect();
-      var dx = (e.clientX - (r.left + r.width / 2)) * 0.22;
-      var dy = (e.clientY - (r.top + r.height / 2)) * 0.32;
-      if (!raf) raf = requestAnimationFrame(function () {
-        raf = 0;
-        el.style.transition = 'transform .18s ease-out';
-        el.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
-      });
-    });
-    el.addEventListener('pointerleave', function () {
-      el.style.transition = 'transform .55s cubic-bezier(.16,1,.3,1)';
-      el.style.transform = '';
-    });
-  }
 
   /* ---- count-up: real numbers only, once, tabular ---- */
   function addCountUp(el) {
@@ -285,20 +214,6 @@
         if (document.hidden) vid.pause();
       });
     }
-    /* gentle parallax: poster drifts slower than scroll (transform only) */
-    if (!reduce && poster) {
-      var mainEl = document.getElementById('main'), praf = 0;
-      if (mainEl) mainEl.addEventListener('scroll', function () {
-        if (!hero.isConnected || praf) return;
-        praf = requestAnimationFrame(function () {
-          praf = 0;
-          if (!hero.isConnected) return;
-          var y = Math.min(mainEl.scrollTop, hero.offsetHeight);
-          poster.style.transform = 'translateY(' + (y * 0.22).toFixed(1) + 'px) scale(1.07)';
-          if (copy) copy.style.opacity = String(Math.max(0, 1 - y / (hero.offsetHeight * 0.75)));
-        });
-      }, { passive: true });
-    }
     if (!copy) return;
     var h1 = copy.querySelector('h1');
     if (h1 && !h1.dataset.luxSplit) {
@@ -335,23 +250,12 @@
       cta2.className = 'lux-cta2'; cta2.href = '/journey/';
       cta2.innerHTML = 'Take the scroll journey <span aria-hidden="true">→</span>';
       actions.appendChild(cta2);
-      addMagnetic(cta); addMagnetic(cta2);
     }
     if (!hero.querySelector('.lux-scroll-cue')) {
       var cue = document.createElement('div');
       cue.className = 'lux-scroll-cue'; cue.setAttribute('aria-hidden', 'true');
       cue.innerHTML = 'Scroll<i></i>';
       hero.appendChild(cue);
-    }
-    /* marquee of the project's own words, right after the film */
-    if (!main.querySelector('.lux-marquee')) {
-      var words = ['17 storeys', '117 rooms', '145 kWp solar', 'Green hydrogen', '50 kW electrolyzer',
-                   '30 kW fuel cell', '2 × 800 kVA', 'IoT energy management', 'Cairo', 'MUST 2026/2027'];
-      var seq = words.map(function (w) { return '<span>' + w + '</span><span><b>✦</b></span>'; }).join('');
-      var mq = document.createElement('div');
-      mq.className = 'lux-marquee'; mq.setAttribute('aria-hidden', 'true');
-      mq.innerHTML = '<div class="lux-marquee-track">' + seq + seq + '</div>';
-      hero.insertAdjacentElement('afterend', mq);
     }
   }
 
@@ -372,30 +276,6 @@
         '<span class="cred">Designed &amp; built with <b>Muse</b> · MUST Electrical Power &amp; Machines</span>';
       foot.appendChild(sign);
     }
-  }
-
-  /* ---- cursor ring: follower only, native cursor kept ---- */
-  function initCursor() {
-    if (!finePointer || reduce) return;
-    var ring = document.createElement('div');
-    ring.className = 'lux-cursor'; ring.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(ring);
-    var x = -100, y = -100, rx = -100, ry = -100, raf = 0;
-    function loop() {
-      rx += (x - rx) * 0.16; ry += (y - ry) * 0.16;
-      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-      if (Math.abs(x - rx) > 0.5 || Math.abs(y - ry) > 0.5) raf = requestAnimationFrame(loop);
-      else raf = 0;
-    }
-    window.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      x = e.clientX; y = e.clientY;
-      ring.classList.add('on');
-      var hot = e.target.closest && e.target.closest('a,button,.card,.plan-card,[role="button"]');
-      ring.classList.toggle('hot', !!hot);
-      if (!raf) raf = requestAnimationFrame(loop);
-    }, { passive: true });
-    document.addEventListener('mouseleave', function () { ring.classList.remove('on'); });
   }
 
   /* ---- fullscreen hero chrome (home only) ----
@@ -475,13 +355,7 @@
   function scan() {
     var main = document.getElementById('main');
     if (!main) return;
-    if (finePointer && !reduce) {
-      main.querySelectorAll('.card.kpi, .card.tile').forEach(addTilt);
-    }
-    main.querySelectorAll('.card, .plan-card, .concept-video-card').forEach(function (el, i) {
-      el.style.transitionDelay = Math.min(i % 6, 5) * 60 + 'ms';
-      addReveal(el);
-    });
+    main.querySelectorAll('.card, .plan-card, .concept-video-card').forEach(addReveal);
     enhanceHero(main);
     enhanceChrome(main);
     initChrome();
@@ -496,8 +370,6 @@
   }
 
   function init() {
-    initPreloader();
-    initCursor();
     scan();
     var main = document.getElementById('main');
     if (!main || !('MutationObserver' in window)) return;

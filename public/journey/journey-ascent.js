@@ -148,17 +148,13 @@
       window.scrollTo({ top: (i / (STAGES - 1)) * max, behavior: reduce ? 'auto' : 'smooth' });
     });
   });
-  /* entrance curtain: skippable, never blocks (CSS also clears it) */
-  function skipCurtain() { document.body.classList.add('entered'); }
-  window.addEventListener('pointerdown', skipCurtain, { once: true });
-  window.addEventListener('keydown', skipCurtain, { once: true });
-  setTimeout(skipCurtain, 1400);
   readScroll();
 
   /* ---------------- 3D scene (progressive enhancement) ---------------- */
   var canvas = document.getElementById('scene');
   function fail() {
     document.body.classList.add('no-webgl');
+    if (!reduce) fbs.forEach(function (f) { if (f.tagName === 'VIDEO' && f.classList.contains('show')) f.play().catch(function () {}); });
     readScroll();
   }
   if (!canvas || !window.WebGLRenderingContext) { fail(); return; }
